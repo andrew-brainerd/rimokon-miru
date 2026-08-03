@@ -1,6 +1,6 @@
 [package]
 name = "rimokon-miru"
-version = "0.25.0"
+version = "0.26.0"
 description = "Rimokon Miru — /watch tracker + Roku remote"
 authors = ["Andrew Brainerd"]
 edition = "2021"

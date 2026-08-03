@@ -10,6 +10,7 @@ import { useNavStore } from '@/stores/navStore';
 import { rokuKeypress, rokuLaunch } from '@/api/ipc';
 import { markWatchItemCast, updateWatchItem } from '@/api/watchApi';
 import { accessLabel, accessNote, castableServices, ownsAddon, PROFILE_GATE_APPS } from '@/utils/roku';
+import { successFeedback } from '@/utils/haptics';
 
 // Prime/Disney show a profile picker on launch; after casting we wait this long, then press Select to
 // pick the highlighted default profile so the deep link continues. Tuned on-device.
@@ -73,6 +74,16 @@ export const CastConfirmModal = () => {
     setRepick(false);
     patchItem(pending.id, { preferredService: serviceId });
     updateWatchItem(pending.id, { preferredService: serviceId }).catch(() => {});
+  };
+
+  // Marking done from here saves a trip to the Library tab once you've finished something. It drops the
+  // title out of the Watch tab (completed isn't a shown status), so it closes the modal too; the Library
+  // status picker is the way back.
+  const markCompleted = () => {
+    successFeedback();
+    patchItem(pending.id, { status: 'completed' });
+    updateWatchItem(pending.id, { status: 'completed' }).catch(() => {});
+    clear();
   };
 
   const confirm = () => {
@@ -200,15 +211,26 @@ export const CastConfirmModal = () => {
               </button>
             </div>
 
-            {trailer && (
-              <button
-                type="button"
-                onClick={() => openTrailer(title, trailer.key)}
-                className="mt-4 text-xs text-neutral-400 underline transition-colors hover:text-white"
-              >
-                Watch trailer
-              </button>
-            )}
+            <div className="mt-4 flex items-center justify-center gap-4">
+              {trailer && (
+                <button
+                  type="button"
+                  onClick={() => openTrailer(title, trailer.key)}
+                  className="text-xs text-neutral-400 underline transition-colors hover:text-white"
+                >
+                  Watch trailer
+                </button>
+              )}
+              {pending.status !== 'completed' && (
+                <button
+                  type="button"
+                  onClick={markCompleted}
+                  className="text-xs text-neutral-400 underline transition-colors hover:text-white"
+                >
+                  Mark completed
+                </button>
+              )}
+            </div>
           </>
         )}
       </div>
