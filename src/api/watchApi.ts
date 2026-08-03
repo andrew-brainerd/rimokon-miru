@@ -53,6 +53,10 @@ export const updateWatchItem = (
   patch: { status?: WatchStatus; preferredService?: string; favorite?: boolean }
 ): Promise<unknown> => call('PATCH', `/watch/list/${id}`, patch);
 
+// Records the cast against the account (the server stamps the time), so "Last watched" ordering is the
+// same on every client. Fire-and-forget from the cast confirm.
+export const markWatchItemCast = (id: string): Promise<unknown> => call('POST', `/watch/list/${id}/cast`);
+
 export const removeFromWatch = (id: string): Promise<unknown> => call('DELETE', `/watch/list/${id}`);
 
 export const getWatchServices = (): Promise<StreamingServiceRef[]> => call('GET', '/watch/services');

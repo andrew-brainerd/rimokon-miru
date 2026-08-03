@@ -1,6 +1,9 @@
+import { useMemo } from 'react';
 import { useWatchStore } from '@/stores/watchStore';
 import { usePrefsStore } from '@/stores/prefsStore';
+import { useOrientation } from '@/hooks/useOrientation';
 import { requiresRental } from '@/utils/roku';
+import { sortWatchItems, WATCH_SORTS } from '@/utils/watchSort';
 import { MediaBrowse } from '@/components/MediaBrowse';
 import type { WatchStatus } from '@/types/watch';
 
@@ -10,13 +13,54 @@ const SHOWN_STATUSES: WatchStatus[] = ['watching', 'watchlist'];
 export const WatchView = () => {
   const { data, loading, error } = useWatchStore();
   const showRentalTitles = usePrefsStore(s => s.showRentalTitles);
+  const sortKey = usePrefsStore(s => s.watchSortKey);
+  const sortAsc = usePrefsStore(s => s.watchSortAsc);
+  const setWatchSort = usePrefsStore(s => s.setWatchSort);
+  const toggleWatchSortDir = usePrefsStore(s => s.toggleWatchSortDir);
+  const orientation = useOrientation();
 
-  const items = (data?.items ?? [])
-    .filter(item => SHOWN_STATUSES.includes(item.status))
-    .filter(item => showRentalTitles || !requiresRental(item));
+  const rawItems = data?.items;
+  const items = useMemo(() => {
+    const shown = (rawItems ?? [])
+      .filter(item => SHOWN_STATUSES.includes(item.status))
+      .filter(item => showRentalTitles || !requiresRental(item));
+    return sortWatchItems(shown, sortKey, sortAsc);
+  }, [rawItems, showRentalTitles, sortKey, sortAsc]);
 
   if (loading && !data) return <p className="text-sm text-neutral-500">Loading your watchlist…</p>;
   if (error) return <p className="text-sm text-red-400">Couldn&apos;t load watchlist — {error}</p>;
 
-  return <MediaBrowse items={items} emptyText="Nothing on your watchlist yet — add shows in the Library tab." />;
+  const browse = (
+    <MediaBrowse items={items} emptyText="Nothing on your watchlist yet — add shows in the Library tab." />
+  );
+
+  // Landscape is Cover Flow — a full-bleed browse mode with no room for chrome, so the sort row is
+  // portrait-only (the chosen order still applies to the covers).
+  if (orientation === 'landscape') return browse;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto">
+        {WATCH_SORTS.map(sort => {
+          const active = sort.key === sortKey;
+          return (
+            <button
+              key={sort.key}
+              type="button"
+              aria-pressed={active}
+              onClick={() => (active ? toggleWatchSortDir() : setWatchSort(sort.key))}
+              title={active ? `Reverse the ${sort.label.toLowerCase()} order` : sort.hint}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs transition-colors ${
+                active ? 'border-accent bg-accent/15 text-white' : 'border-line text-neutral-500 hover:text-neutral-300'
+              }`}
+            >
+              {sort.label}
+              {active && <span className="ml-1 text-[10px]">{sortAsc ? '▲' : '▼'}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {browse}
+    </div>
+  );
 };

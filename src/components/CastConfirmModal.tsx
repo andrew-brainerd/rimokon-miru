@@ -8,7 +8,7 @@ import { usePrefsStore } from '@/stores/prefsStore';
 import { useCastTitleStore } from '@/stores/castTitleStore';
 import { useNavStore } from '@/stores/navStore';
 import { rokuKeypress, rokuLaunch } from '@/api/ipc';
-import { updateWatchItem } from '@/api/watchApi';
+import { markWatchItemCast, updateWatchItem } from '@/api/watchApi';
 import { accessLabel, accessNote, castableServices, ownsAddon, PROFILE_GATE_APPS } from '@/utils/roku';
 
 // Prime/Disney show a profile picker on launch; after casting we wait this long, then press Select to
@@ -79,6 +79,10 @@ export const CastConfirmModal = () => {
     if (active && roku?.channelId) {
       // Remember what we cast so now-playing can show the real title (the Roku doesn't report it).
       setCastTitle(active.ip, title, roku.channelId);
+      // Stamp the cast for the "Last watched" sort — locally first so the order updates immediately,
+      // then on the account so the other clients agree.
+      patchItem(pending.id, { lastCastAt: Date.now() });
+      markWatchItemCast(pending.id).catch(() => {});
       if (roku.contentId) {
         rokuLaunch(active.ip, roku.channelId, roku.contentId, roku.mediaType).catch(() => {});
       } else {

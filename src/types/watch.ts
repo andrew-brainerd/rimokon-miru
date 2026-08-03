@@ -49,6 +49,10 @@ export interface WatchListItem {
   id: string;
   showType: ShowType;
   status: WatchStatus;
+  addedAt?: number;
+  updatedAt?: number;
+  // Last time this title was cast to a TV (stamped server-side on a confirmed cast).
+  lastCastAt?: number;
   media?: WatchMedia;
   // Streaming service id the user picked to cast this title (persisted via the API).
   preferredService?: string;

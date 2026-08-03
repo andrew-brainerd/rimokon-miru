@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { DEFAULT_WATCH_SORT, naturalAsc, type WatchSortKey } from '@/utils/watchSort';
 
 // Local user preferences (device-scoped, persisted).
 interface PrefsState {
@@ -13,17 +14,26 @@ interface PrefsState {
   // After confirming a cast, jump to the Remote tab (to see now-playing / control playback).
   switchToRemoteOnCast: boolean;
   setSwitchToRemoteOnCast: (value: boolean) => void;
+  // Ordering of the Watch tab's covers. Picking a sort resets it to that sort's natural direction.
+  watchSortKey: WatchSortKey;
+  watchSortAsc: boolean;
+  setWatchSort: (key: WatchSortKey) => void;
+  toggleWatchSortDir: () => void;
 }
 
 export const usePrefsStore = create<PrefsState>()(
   persist(
-    set => ({
+    (set, get) => ({
       hideOwnedAddons: true,
       setHideOwnedAddons: hideOwnedAddons => set({ hideOwnedAddons }),
       showRentalTitles: true,
       setShowRentalTitles: showRentalTitles => set({ showRentalTitles }),
       switchToRemoteOnCast: true,
-      setSwitchToRemoteOnCast: switchToRemoteOnCast => set({ switchToRemoteOnCast })
+      setSwitchToRemoteOnCast: switchToRemoteOnCast => set({ switchToRemoteOnCast }),
+      watchSortKey: DEFAULT_WATCH_SORT,
+      watchSortAsc: naturalAsc(DEFAULT_WATCH_SORT),
+      setWatchSort: watchSortKey => set({ watchSortKey, watchSortAsc: naturalAsc(watchSortKey) }),
+      toggleWatchSortDir: () => set({ watchSortAsc: !get().watchSortAsc })
     }),
     { name: 'rimokon-miru-prefs' }
   )
