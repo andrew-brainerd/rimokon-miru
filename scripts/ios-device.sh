@@ -20,7 +20,7 @@ echo "▶ Built ${IPA}"
 DEVICE_ID=$(xcrun devicectl list devices 2>/dev/null \
   | grep -iv unavailable \
   | grep -iE 'connected|available' \
-  | grep -oE '[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}' | head -1 || true)
+  | grep -oE '[0-9A-Fa-f]{8}-[0-9A-Fa-f]{16}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}' | head -1 || true)
 [ -n "${DEVICE_ID}" ] || {
   echo "✖ No usable iPhone found. Unlock it, enable Developer Mode, and Trust the Mac."
   echo "  Devices devicectl can see right now:"
