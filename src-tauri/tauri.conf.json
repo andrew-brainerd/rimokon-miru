@@ -34,7 +34,7 @@
     "shortDescription": "Watch tracker and Roku remote",
     "iOS": {
       "developmentTeam": "V6J999TY63",
-      "minimumSystemVersion": "14.0"
+      "minimumSystemVersion": "15.0"
     }
   }
 }
