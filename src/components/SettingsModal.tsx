@@ -101,7 +101,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
             type="button"
             aria-label="Close settings"
             onClick={onClose}
-            className="text-subtle transition-colors hover:text-muted"
+            className="-mr-3 flex h-11 w-11 items-center justify-center text-subtle transition-colors hover:text-muted"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -130,7 +130,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
               type="button"
               onClick={() => setApiBase(serverDraft)}
               disabled={serverDraft.trim() === apiBase}
-              className="rounded border border-line bg-surface-raised px-2 py-1 text-xs text-muted disabled:opacity-40"
+              className="min-h-11 rounded-lg border border-line bg-surface-raised px-3 text-xs text-muted disabled:opacity-40"
             >
               Save
             </button>
@@ -197,7 +197,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
               <button
                 type="button"
                 onClick={clearBg}
-                className="text-xs text-subtle transition-colors hover:text-danger"
+                className="min-h-11 px-2 text-xs text-subtle transition-colors hover:text-danger"
               >
                 Remove
               </button>
@@ -236,7 +236,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                   type="button"
                   onClick={syncYoutube}
                   disabled={ytSyncing}
-                  className="rounded border border-line bg-surface-raised px-2 py-1 text-xs text-muted disabled:opacity-40"
+                  className="min-h-11 rounded-lg border border-line bg-surface-raised px-3 text-xs text-muted disabled:opacity-40"
                 >
                   {ytSyncing ? 'Syncing…' : 'Sync now'}
                 </button>
@@ -261,14 +261,14 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                 void signOut();
                 onClose();
               }}
-              className="text-xs text-subtle transition-colors hover:text-danger"
+              className="min-h-11 px-2 text-xs text-subtle transition-colors hover:text-danger"
             >
               Sign out
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded bg-accent px-3 py-1.5 text-xs text-on-accent transition-colors hover:bg-accent-hover"
+              className="min-h-11 rounded-lg bg-accent px-4 text-xs text-on-accent transition-colors hover:bg-accent-hover"
             >
               Done
             </button>

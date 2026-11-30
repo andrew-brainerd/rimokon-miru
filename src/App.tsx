@@ -108,7 +108,7 @@ export const App = () => {
                 type="button"
                 aria-label="Settings"
                 onClick={() => setSettingsOpen(true)}
-                className="text-subtle transition-colors hover:text-muted"
+                className="-mr-3 flex h-11 w-11 items-center justify-center text-subtle transition-colors hover:text-muted"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <circle cx="12" cy="12" r="3" />

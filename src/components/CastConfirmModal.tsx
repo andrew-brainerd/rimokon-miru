@@ -145,7 +145,7 @@ export const CastConfirmModal = () => {
             <button
               type="button"
               onClick={clear}
-              className="mt-4 text-xs text-subtle transition-colors hover:text-muted"
+              className="mt-2 min-h-11 px-3 text-xs text-subtle transition-colors hover:text-muted"
             >
               Cancel
             </button>
@@ -170,7 +170,7 @@ export const CastConfirmModal = () => {
                   <button
                     type="button"
                     onClick={() => setRepick(true)}
-                    className="ml-2 text-accent transition-colors hover:text-accent-hover"
+                    className="ml-1 min-h-11 px-2 text-link transition-colors hover:text-accent-hover"
                   >
                     Change
                   </button>
@@ -210,12 +210,12 @@ export const CastConfirmModal = () => {
               </button>
             </div>
 
-            <div className="mt-4 flex items-center justify-center gap-4">
+            <div className="mt-2 flex items-center justify-center gap-2">
               {trailer && (
                 <button
                   type="button"
                   onClick={() => openTrailer(title, trailer.key)}
-                  className="text-xs text-muted underline transition-colors hover:text-fg"
+                  className="min-h-11 px-2 text-xs text-muted underline transition-colors hover:text-fg"
                 >
                   Watch trailer
                 </button>
@@ -224,7 +224,7 @@ export const CastConfirmModal = () => {
                 <button
                   type="button"
                   onClick={markCompleted}
-                  className="text-xs text-muted underline transition-colors hover:text-fg"
+                  className="min-h-11 px-2 text-xs text-muted underline transition-colors hover:text-fg"
                 >
                   Mark completed
                 </button>

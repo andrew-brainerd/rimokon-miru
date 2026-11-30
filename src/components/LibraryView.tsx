@@ -26,7 +26,7 @@ export const LibraryView = () => {
         <button
           type="button"
           onClick={() => setSettingsOpen(true)}
-          className="rounded border border-line px-2 py-1 text-xs text-muted transition-colors hover:text-fg"
+          className="min-h-11 rounded-lg border border-line px-3 text-xs text-muted transition-colors hover:text-fg"
         >
           My services
         </button>

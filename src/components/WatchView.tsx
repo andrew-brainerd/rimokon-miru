@@ -49,7 +49,7 @@ export const WatchView = () => {
               aria-pressed={active}
               onClick={() => (active ? toggleWatchSortDir() : setWatchSort(sort.key))}
               title={active ? `Reverse the ${sort.label.toLowerCase()} order` : sort.hint}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs transition-colors ${
+              className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-xs transition-colors ${
                 active ? 'border-accent bg-accent-soft text-fg' : 'border-line text-subtle hover:text-muted'
               }`}
             >

@@ -17,7 +17,7 @@ export const DeviceSwitcher = ({ onManage }: DeviceSwitcherProps) => {
       <button
         type="button"
         onClick={onManage}
-        className="rounded-full border border-line bg-surface-raised px-3 py-1 text-sm text-muted transition-colors hover:text-fg"
+        className="min-h-11 rounded-full border border-line bg-surface-raised px-4 text-sm text-muted transition-colors hover:text-fg"
       >
         Add a Roku
       </button>

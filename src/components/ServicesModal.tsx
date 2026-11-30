@@ -65,7 +65,7 @@ export const ServicesModal = ({ open, current, onClose, onSaved }: ServicesModal
                   key={service.id}
                   type="button"
                   onClick={() => toggle(service.id)}
-                  className={`truncate rounded border px-2 py-1 text-left text-xs transition-colors ${
+                  className={`min-h-11 truncate rounded-lg border px-2 text-left text-xs transition-colors ${
                     on ? 'border-accent bg-accent-soft text-fg' : 'border-line bg-surface-raised text-muted'
                   }`}
                 >
@@ -92,14 +92,14 @@ export const ServicesModal = ({ open, current, onClose, onSaved }: ServicesModal
         </label>
 
         <div className="mt-4 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded px-3 py-1.5 text-xs text-muted hover:text-fg">
+          <button type="button" onClick={onClose} className="min-h-11 rounded-lg px-3 text-xs text-muted hover:text-fg">
             Cancel
           </button>
           <button
             type="button"
             onClick={save}
             disabled={saving}
-            className="rounded bg-accent px-3 py-1.5 text-xs text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-50"
+            className="min-h-11 rounded-lg bg-accent px-4 text-xs text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-50"
           >
             {saving ? 'Saving…' : 'Save'}
           </button>
