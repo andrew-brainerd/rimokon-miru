@@ -9,12 +9,22 @@
 }
 
 @theme {
+  /* Same token names as next-portfolio /watch (rimokon-miru spec UI-1); dark values only */
   --color-canvas: #0a0a0b;
-  --color-panel: #17171a;
-  --color-panel-2: #1f1f24;
+  --color-surface: #17171a;
+  --color-surface-raised: #1f1f24;
   --color-line: #2c2c33;
+  --color-fg: #ececf0;
+  --color-muted: #a3a3ad;
+  --color-subtle: #74747f;
   --color-accent: #7c5cff;
   --color-accent-hover: #6b4bf0;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: rgb(124 92 255 / 0.15);
+  --color-link: #a38dff;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-success: #4ade80;
   --font-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -38,7 +48,7 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
   background: var(--color-canvas);
-  color: #ececf0;
+  color: var(--color-fg);
   font-family: var(--font-display);
   -webkit-user-select: none;
   user-select: none;

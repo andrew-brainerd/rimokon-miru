@@ -64,17 +64,17 @@ export const ShortcutsView = () => {
   return (
     <div className="flex flex-col gap-4">
       {!active ? (
-        <p className="text-center text-sm text-neutral-500">
+        <p className="text-center text-sm text-subtle">
           No device selected. Add or pick a Roku in Settings&nbsp;⚙.
         </p>
       ) : loading ? (
-        <p className="text-center text-sm text-neutral-500">Loading shortcuts…</p>
+        <p className="text-center text-sm text-subtle">Loading shortcuts…</p>
       ) : error ? (
-        <p className="text-center text-sm text-red-400">Couldn&apos;t reach {active.name}. Is it on and on the same network?</p>
+        <p className="text-center text-sm text-danger">Couldn&apos;t reach {active.name}. Is it on and on the same network?</p>
       ) : (
         <section>
-          <h2 className="mb-2 text-[11px] uppercase tracking-wide text-neutral-600">All apps &amp; inputs</h2>
-          <p className="mb-3 text-xs text-neutral-500">Tap the star to pin — pinned shortcuts show on the Remote tab.</p>
+          <h2 className="mb-2 text-[11px] uppercase tracking-wide text-subtle">All apps &amp; inputs</h2>
+          <p className="mb-3 text-xs text-subtle">Tap the star to pin — pinned shortcuts show on the Remote tab.</p>
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
             {all.map(app => (
               <ShortcutTile key={app.id} pinned={pinnedIds.includes(app.id)} {...tileProps(app)} />

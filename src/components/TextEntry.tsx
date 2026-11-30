@@ -45,7 +45,7 @@ export const TextEntry = ({ ip }: TextEntryProps) => {
         autoCorrect="off"
         spellCheck={false}
         enterKeyHint="send"
-        className="min-w-0 flex-1 rounded-lg border border-line bg-transparent px-3 py-2.5 text-sm text-neutral-200 placeholder:text-neutral-600 focus:border-neutral-500 focus:outline-none"
+        className="min-w-0 flex-1 rounded-lg border border-line bg-transparent px-3 py-2.5 text-sm text-fg placeholder:text-subtle focus:border-subtle focus:outline-none"
       />
       <button
         type="submit"

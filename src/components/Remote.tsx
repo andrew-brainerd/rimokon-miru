@@ -34,7 +34,7 @@ interface RemoteButtonProps {
 
 // Shared by the remote keys and the pinned-shortcut launchers so they're the same size/shape.
 export const remoteButtonClass =
-  'flex items-center justify-center rounded-lg border border-line py-2.5 text-neutral-200 transition-colors hover:border-neutral-500 active:bg-accent active:text-white';
+  'flex items-center justify-center rounded-lg border border-line py-2.5 text-fg transition-colors hover:border-subtle active:bg-accent active:text-fg';
 
 export const remoteIconClass = 'h-6 w-6';
 

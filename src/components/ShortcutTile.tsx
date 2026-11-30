@@ -33,7 +33,7 @@ export const ShortcutTile = ({ app, ip, pinned, launched, onLaunch, onTogglePin 
       <button
         type="button"
         onClick={onLaunch}
-        className={`flex w-full flex-col items-center gap-1.5 rounded-xl border bg-panel-2 p-2 transition-colors active:bg-accent/20 ${
+        className={`flex w-full flex-col items-center gap-1.5 rounded-xl border bg-surface-raised p-2 transition-colors active:bg-accent/20 ${
           launched ? 'border-accent' : 'border-line'
         }`}
       >
@@ -41,13 +41,13 @@ export const ShortcutTile = ({ app, ip, pinned, launched, onLaunch, onTogglePin 
           {icon ? (
             <img src={icon} alt="" className="h-full w-full object-contain" />
           ) : (
-            <span className="px-1 text-center text-xs font-semibold leading-tight text-neutral-300">{app.name}</span>
+            <span className="px-1 text-center text-xs font-semibold leading-tight text-muted">{app.name}</span>
           )}
         </div>
-        <span className="w-full truncate text-center text-[11px] text-neutral-300">{app.name}</span>
+        <span className="w-full truncate text-center text-[11px] text-muted">{app.name}</span>
       </button>
       {app.kind === 'input' && (
-        <span className="pointer-events-none absolute left-1 top-1 rounded bg-black/60 px-1 text-[8px] uppercase tracking-wide text-neutral-300">
+        <span className="pointer-events-none absolute left-1 top-1 rounded bg-black/60 px-1 text-[8px] uppercase tracking-wide text-muted">
           input
         </span>
       )}
@@ -56,7 +56,7 @@ export const ShortcutTile = ({ app, ip, pinned, launched, onLaunch, onTogglePin 
         aria-label={pinned ? `Unpin ${app.name}` : `Pin ${app.name}`}
         onClick={onTogglePin}
         className={`absolute right-1 top-1 rounded-full bg-black/50 px-1 text-sm leading-none transition-colors ${
-          pinned ? 'text-accent' : 'text-neutral-500 hover:text-neutral-200'
+          pinned ? 'text-accent' : 'text-subtle hover:text-fg'
         }`}
       >
         {pinned ? '★' : '☆'}

@@ -114,12 +114,12 @@ export const CastConfirmModal = () => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6" onClick={clear}>
       <div
-        className="w-full max-w-xs rounded-2xl border border-line bg-panel p-5 text-center"
+        className="w-full max-w-xs rounded-2xl border border-line bg-surface p-5 text-center"
         onClick={e => e.stopPropagation()}
       >
         {needsPick ? (
           <>
-            <p className="text-sm text-neutral-100">
+            <p className="text-sm text-fg">
               Where do you want to watch <span className="font-semibold">&ldquo;{title}&rdquo;</span>?
             </p>
             <div className="mt-4 flex flex-col gap-2">
@@ -130,15 +130,15 @@ export const CastConfirmModal = () => {
                     key={option.service.id}
                     type="button"
                     onClick={() => choose(option.service.id)}
-                    className="flex items-center gap-3 rounded-lg border border-line bg-panel-2 px-3 py-2 text-left text-sm text-neutral-100 transition-colors hover:border-accent"
+                    className="flex items-center gap-3 rounded-lg border border-line bg-surface-raised px-3 py-2 text-left text-sm text-fg transition-colors hover:border-accent"
                   >
                     {option.service.imageUrl ? (
                       <img src={option.service.imageUrl} alt="" className="h-6 w-6 shrink-0 rounded object-contain" />
                     ) : (
-                      <span className="h-6 w-6 shrink-0 rounded bg-panel" />
+                      <span className="h-6 w-6 shrink-0 rounded bg-surface" />
                     )}
                     <span className="min-w-0 flex-1 truncate">{option.service.name}</span>
-                    {label && <span className="shrink-0 text-[11px] text-amber-400/90">{label}</span>}
+                    {label && <span className="shrink-0 text-[11px] text-warning/90">{label}</span>}
                   </button>
                 );
               })}
@@ -146,14 +146,14 @@ export const CastConfirmModal = () => {
             <button
               type="button"
               onClick={clear}
-              className="mt-4 text-xs text-neutral-500 transition-colors hover:text-neutral-300"
+              className="mt-4 text-xs text-subtle transition-colors hover:text-muted"
             >
               Cancel
             </button>
           </>
         ) : (
           <>
-            <p className="text-sm text-neutral-100">
+            <p className="text-sm text-fg">
               Play <span className="font-semibold">&ldquo;{title}&rdquo;</span>
               {active ? (
                 <>
@@ -165,7 +165,7 @@ export const CastConfirmModal = () => {
             </p>
 
             {usingService && (
-              <p className="mt-1 text-xs text-neutral-500">
+              <p className="mt-1 text-xs text-subtle">
                 via {usingService.name}
                 {castable.length > 1 && (
                   <button
@@ -179,10 +179,10 @@ export const CastConfirmModal = () => {
               </p>
             )}
 
-            {note && <p className="mt-2 text-xs font-medium text-amber-400">{note}</p>}
+            {note && <p className="mt-2 text-xs font-medium text-warning">{note}</p>}
 
             {!canCast && (
-              <p className="mt-2 text-xs text-neutral-500">
+              <p className="mt-2 text-xs text-subtle">
                 {!active ? 'Select a device in the Remote tab first.' : 'No deep link available for this title.'}
               </p>
             )}
@@ -192,7 +192,7 @@ export const CastConfirmModal = () => {
                 type="button"
                 onClick={clear}
                 aria-label="Cancel"
-                className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-panel-2 text-neutral-300 transition active:opacity-80"
+                className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface-raised text-muted transition active:opacity-80"
               >
                 <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="M6 6l12 12M18 6L6 18" />
@@ -203,7 +203,7 @@ export const CastConfirmModal = () => {
                 onClick={confirm}
                 disabled={!canCast}
                 aria-label="Play"
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white transition active:opacity-80 disabled:opacity-40"
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent transition active:opacity-80 disabled:opacity-40"
               >
                 <svg viewBox="0 0 24 24" className="h-7 w-7 translate-x-0.5" fill="currentColor">
                   <path d="M8 5v14l11-7z" />
@@ -216,7 +216,7 @@ export const CastConfirmModal = () => {
                 <button
                   type="button"
                   onClick={() => openTrailer(title, trailer.key)}
-                  className="text-xs text-neutral-400 underline transition-colors hover:text-white"
+                  className="text-xs text-muted underline transition-colors hover:text-fg"
                 >
                   Watch trailer
                 </button>
@@ -225,7 +225,7 @@ export const CastConfirmModal = () => {
                 <button
                   type="button"
                   onClick={markCompleted}
-                  className="text-xs text-neutral-400 underline transition-colors hover:text-white"
+                  className="text-xs text-muted underline transition-colors hover:text-fg"
                 >
                   Mark completed
                 </button>

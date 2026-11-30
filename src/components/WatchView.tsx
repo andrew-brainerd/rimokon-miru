@@ -27,8 +27,8 @@ export const WatchView = () => {
     return sortWatchItems(shown, sortKey, sortAsc);
   }, [rawItems, showRentalTitles, sortKey, sortAsc]);
 
-  if (loading && !data) return <p className="text-sm text-neutral-500">Loading your watchlist…</p>;
-  if (error) return <p className="text-sm text-red-400">Couldn&apos;t load watchlist — {error}</p>;
+  if (loading && !data) return <p className="text-sm text-subtle">Loading your watchlist…</p>;
+  if (error) return <p className="text-sm text-danger">Couldn&apos;t load watchlist — {error}</p>;
 
   const browse = (
     <MediaBrowse items={items} emptyText="Nothing on your watchlist yet — add shows in the Library tab." />
@@ -51,7 +51,7 @@ export const WatchView = () => {
               onClick={() => (active ? toggleWatchSortDir() : setWatchSort(sort.key))}
               title={active ? `Reverse the ${sort.label.toLowerCase()} order` : sort.hint}
               className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs transition-colors ${
-                active ? 'border-accent bg-accent/15 text-white' : 'border-line text-neutral-500 hover:text-neutral-300'
+                active ? 'border-accent bg-accent-soft text-fg' : 'border-line text-subtle hover:text-muted'
               }`}
             >
               {sort.label}

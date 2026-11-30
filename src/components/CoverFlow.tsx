@@ -149,7 +149,7 @@ export const CoverFlow = ({ items, onCast }: CoverFlowProps) => {
                   style={REFLECTION}
                 />
               ) : (
-                <span className="flex h-full w-full items-center justify-center rounded bg-panel-2 p-2 text-center text-[11px] text-neutral-300">
+                <span className="flex h-full w-full items-center justify-center rounded bg-surface-raised p-2 text-center text-[11px] text-muted">
                   {item.media?.title ?? item.id}
                 </span>
               )}
@@ -158,12 +158,12 @@ export const CoverFlow = ({ items, onCast }: CoverFlowProps) => {
         })}
       </div>
 
-      <p className="max-w-[80%] shrink-0 truncate text-center text-sm font-medium text-white">{centerItem?.media?.title}</p>
+      <p className="max-w-[80%] shrink-0 truncate text-center text-sm font-medium text-fg">{centerItem?.media?.title}</p>
       {centerTrailer && (
         <button
           type="button"
           onClick={() => openTrailer(centerItem?.media?.title ?? '', centerTrailer.key)}
-          className="shrink-0 text-xs text-neutral-400 underline transition-colors hover:text-white"
+          className="shrink-0 text-xs text-muted underline transition-colors hover:text-fg"
         >
           Watch trailer
         </button>

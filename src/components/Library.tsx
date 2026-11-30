@@ -51,7 +51,7 @@ export const Library = ({ items, services, onChanged }: LibraryProps) => {
   };
 
   if (items.length === 0) {
-    return <p className="text-sm text-neutral-500">Your watchlist is empty — search above to add something.</p>;
+    return <p className="text-sm text-subtle">Your watchlist is empty — search above to add something.</p>;
   }
 
   const groups = STATUS_ORDER.map(status => ({
@@ -63,7 +63,7 @@ export const Library = ({ items, services, onChanged }: LibraryProps) => {
     <div className="flex flex-col gap-4">
       {groups.map(group => (
         <section key={group.status}>
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-subtle">
             {STATUS_LABELS[group.status]} ({group.items.length})
           </h2>
           <div className="flex flex-col gap-2">
@@ -71,16 +71,16 @@ export const Library = ({ items, services, onChanged }: LibraryProps) => {
               const roku = pickRokuDeepLink(item, services);
               const trailer = item.media?.trailer;
               return (
-                <div key={item.id} className="rounded-lg border border-line bg-panel p-2">
+                <div key={item.id} className="rounded-lg border border-line bg-surface p-2">
                   <div className="flex items-center gap-3">
                     {item.media?.poster ? (
                       <img src={item.media.poster} alt="" className="h-16 w-11 shrink-0 rounded object-cover" />
                     ) : (
-                      <div className="h-16 w-11 shrink-0 rounded bg-panel-2" />
+                      <div className="h-16 w-11 shrink-0 rounded bg-surface-raised" />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-neutral-100">{item.media?.title ?? item.id}</p>
-                      <p className="truncate text-xs text-neutral-500">
+                      <p className="truncate text-sm text-fg">{item.media?.title ?? item.id}</p>
+                      <p className="truncate text-xs text-subtle">
                         {item.media?.showType === 'video'
                           ? item.media?.youtube?.channelTitle
                             ? `YouTube · ${item.media.youtube.channelTitle}`
@@ -96,7 +96,7 @@ export const Library = ({ items, services, onChanged }: LibraryProps) => {
                       aria-label={item.favorite ? 'Remove from favorites' : 'Add to favorites'}
                       title={item.favorite ? 'Favorited' : 'Add to favorites'}
                       className={`shrink-0 p-1 transition-colors ${
-                        item.favorite ? 'text-amber-400' : 'text-neutral-500 hover:text-amber-400'
+                        item.favorite ? 'text-warning' : 'text-subtle hover:text-warning'
                       }`}
                     >
                       <svg
@@ -115,7 +115,7 @@ export const Library = ({ items, services, onChanged }: LibraryProps) => {
                       disabled={!active || !roku?.channelId}
                       onClick={() => cast(item)}
                       title={!active ? 'Select a device first' : !roku?.channelId ? 'No deep link for this title' : 'Cast to TV'}
-                      className="shrink-0 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-40"
+                      className="shrink-0 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-40"
                     >
                       Cast
                     </button>
@@ -125,7 +125,7 @@ export const Library = ({ items, services, onChanged }: LibraryProps) => {
                     <select
                       value={item.status}
                       onChange={e => changeStatus(item, e.target.value as WatchStatus)}
-                      className="rounded border border-line bg-panel-2 px-2 py-1 text-xs text-neutral-300"
+                      className="rounded border border-line bg-surface-raised px-2 py-1 text-xs text-muted"
                     >
                       {STATUS_ORDER.map(status => (
                         <option key={status} value={status}>
@@ -137,7 +137,7 @@ export const Library = ({ items, services, onChanged }: LibraryProps) => {
                       <button
                         type="button"
                         onClick={() => openTrailer(item.media?.title ?? item.id, trailer.key)}
-                        className="text-xs text-neutral-400 transition-colors hover:text-white"
+                        className="text-xs text-muted transition-colors hover:text-fg"
                       >
                         Trailer
                       </button>
@@ -145,7 +145,7 @@ export const Library = ({ items, services, onChanged }: LibraryProps) => {
                     <button
                       type="button"
                       onClick={() => remove(item)}
-                      className="ml-auto text-xs text-neutral-500 transition-colors hover:text-red-400"
+                      className="ml-auto text-xs text-subtle transition-colors hover:text-danger"
                     >
                       Remove
                     </button>

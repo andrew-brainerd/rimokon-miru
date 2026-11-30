@@ -11,8 +11,8 @@ export const TrailerModal = () => {
     <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/90 p-4" onClick={close}>
       <div className="w-full max-w-2xl" onClick={e => e.stopPropagation()}>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <p className="truncate text-sm font-medium text-white">{trailer.title} — Trailer</p>
-          <button type="button" onClick={close} aria-label="Close" className="text-lg leading-none text-neutral-400 hover:text-white">
+          <p className="truncate text-sm font-medium text-fg">{trailer.title} — Trailer</p>
+          <button type="button" onClick={close} aria-label="Close" className="text-lg leading-none text-muted hover:text-fg">
             ✕
           </button>
         </div>

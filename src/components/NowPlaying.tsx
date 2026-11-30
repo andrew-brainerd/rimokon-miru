@@ -101,7 +101,7 @@ export const NowPlaying = ({ ip }: NowPlayingProps) => {
 
   if (!isPlaying) {
     return (
-      <div className="rounded-xl border border-line bg-panel p-2.5 text-center text-sm text-neutral-500">
+      <div className="rounded-xl border border-line bg-surface p-2.5 text-center text-sm text-subtle">
         Nothing playing
       </div>
     );
@@ -118,27 +118,27 @@ export const NowPlaying = ({ ip }: NowPlayingProps) => {
   const appName = media.app_name ?? 'Unknown app';
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-line bg-panel p-2.5">
+    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5">
       {icon ? (
         <img src={icon} alt="" className="h-9 w-9 shrink-0 rounded object-contain" />
       ) : (
-        <div className="h-9 w-9 shrink-0 rounded bg-panel-2" />
+        <div className="h-9 w-9 shrink-0 rounded bg-surface-raised" />
       )}
 
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-neutral-500">
+        <p className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-subtle">
           {paused ? 'Paused' : 'Now playing'}
-          {media.is_live && <span className="rounded bg-red-500/20 px-1 py-0.5 text-red-300">Live</span>}
+          {media.is_live && <span className="rounded bg-danger/20 px-1 py-0.5 text-danger">Live</span>}
         </p>
-        <p className="truncate text-sm font-medium text-neutral-100">{castTitle ?? appName}</p>
-        {castTitle && <p className="truncate text-[11px] text-neutral-500">{appName}</p>}
+        <p className="truncate text-sm font-medium text-fg">{castTitle ?? appName}</p>
+        {castTitle && <p className="truncate text-[11px] text-subtle">{appName}</p>}
 
         {dur > 0 && !media.is_live && (
           <div className="mt-1.5">
-            <div className="h-1 overflow-hidden rounded bg-panel-2">
+            <div className="h-1 overflow-hidden rounded bg-surface-raised">
               <div className="h-full rounded bg-accent" style={{ width: `${pct}%` }} />
             </div>
-            <div className="mt-1 flex justify-between text-[10px] tabular-nums text-neutral-500">
+            <div className="mt-1 flex justify-between text-[10px] tabular-nums text-subtle">
               <span>{formatTime(pos)}</span>
               <span>{formatTime(dur)}</span>
             </div>
@@ -150,7 +150,7 @@ export const NowPlaying = ({ ip }: NowPlayingProps) => {
         type="button"
         onClick={() => rokuKeypress(ip, 'Play').catch(() => {})}
         aria-label={paused ? 'Resume' : 'Pause'}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white transition active:opacity-80"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent transition active:opacity-80"
       >
         <span className="h-4 w-4">{paused ? <PlayIcon /> : <PauseIcon />}</span>
       </button>

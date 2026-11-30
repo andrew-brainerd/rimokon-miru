@@ -87,21 +87,21 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
 
   if (!open) return null;
 
-  const label = 'text-[11px] uppercase tracking-wide text-neutral-600';
+  const label = 'text-[11px] uppercase tracking-wide text-subtle';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div
-        className="max-h-[92vh] w-full max-w-sm overflow-y-auto rounded-xl border border-line bg-panel p-4"
+        className="max-h-[92vh] w-full max-w-sm overflow-y-auto rounded-xl border border-line bg-surface p-4"
         onClick={e => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-neutral-100">Settings</h3>
+          <h3 className="text-sm font-semibold text-fg">Settings</h3>
           <button
             type="button"
             aria-label="Close settings"
             onClick={onClose}
-            className="text-neutral-500 transition-colors hover:text-neutral-300"
+            className="text-subtle transition-colors hover:text-muted"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -124,25 +124,25 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
               onChange={e => setServerDraft(e.target.value)}
               spellCheck={false}
               autoCapitalize="off"
-              className="min-w-0 flex-1 rounded border border-line bg-panel-2 px-2 py-1 text-xs text-neutral-300"
+              className="min-w-0 flex-1 rounded border border-line bg-surface-raised px-2 py-1 text-xs text-muted"
             />
             <button
               type="button"
               onClick={() => setApiBase(serverDraft)}
               disabled={serverDraft.trim() === apiBase}
-              className="rounded border border-line bg-panel-2 px-2 py-1 text-xs text-neutral-300 disabled:opacity-40"
+              className="rounded border border-line bg-surface-raised px-2 py-1 text-xs text-muted disabled:opacity-40"
             >
               Save
             </button>
           </div>
-          <p className="mt-1 text-[10px] text-neutral-600">
+          <p className="mt-1 text-[10px] text-subtle">
             On a phone, set this to your Mac&apos;s LAN IP or the production API.
           </p>
         </section>
 
         <section className="mt-4">
           <span className={label}>Preferences</span>
-          <label className="mt-2 flex items-start gap-2 text-xs text-neutral-300">
+          <label className="mt-2 flex items-start gap-2 text-xs text-muted">
             <input
               type="checkbox"
               checked={showRentalTitles}
@@ -151,12 +151,12 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
             />
             <span>
               Show titles that require rental
-              <span className="mt-0.5 block text-[11px] text-neutral-500">
+              <span className="mt-0.5 block text-[11px] text-subtle">
                 Titles only available to rent or buy (not on any subscription)
               </span>
             </span>
           </label>
-          <label className="mt-3 flex items-start gap-2 text-xs text-neutral-300">
+          <label className="mt-3 flex items-start gap-2 text-xs text-muted">
             <input
               type="checkbox"
               checked={switchToRemoteOnCast}
@@ -165,7 +165,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
             />
             <span>
               Switch to Remote after casting
-              <span className="mt-0.5 block text-[11px] text-neutral-500">
+              <span className="mt-0.5 block text-[11px] text-subtle">
                 Jump to the Remote tab when you cast, to see now-playing and controls
               </span>
             </span>
@@ -181,7 +181,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                 style={{ backgroundImage: `url(${bgImage})` }}
               />
             ) : (
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded border border-line bg-panel-2 text-neutral-600">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded border border-line bg-surface-raised text-subtle">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6">
                   <rect x="3" y="4" width="18" height="16" rx="2" />
                   <circle cx="8.5" cy="9.5" r="1.5" />
@@ -189,7 +189,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                 </svg>
               </div>
             )}
-            <label className="cursor-pointer rounded border border-line bg-panel-2 px-2 py-1 text-xs text-neutral-300">
+            <label className="cursor-pointer rounded border border-line bg-surface-raised px-2 py-1 text-xs text-muted">
               {bgBusy ? 'Processing…' : bgImage ? 'Change' : 'Choose image'}
               <input type="file" accept="image/*" onChange={handleBgFile} className="hidden" />
             </label>
@@ -197,17 +197,17 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
               <button
                 type="button"
                 onClick={clearBg}
-                className="text-xs text-neutral-500 transition-colors hover:text-red-400"
+                className="text-xs text-subtle transition-colors hover:text-danger"
               >
                 Remove
               </button>
             )}
           </div>
           {bgImage && (
-            <label className="mt-3 block text-xs text-neutral-400">
+            <label className="mt-3 block text-xs text-muted">
               <span className="mb-1 flex items-center justify-between">
                 <span>Blur</span>
-                <span className="text-neutral-500">{blur}px</span>
+                <span className="text-subtle">{blur}px</span>
               </span>
               <input
                 type="range"
@@ -224,11 +224,11 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
         <section className="mt-4">
           <span className={label}>YouTube</span>
           {ytConnected === null ? (
-            <p className="mt-2 text-xs text-neutral-500">Checking…</p>
+            <p className="mt-2 text-xs text-subtle">Checking…</p>
           ) : ytConnected ? (
             <>
-              <p className="mt-1 text-xs text-neutral-400">
-                Connected. Your <span className="text-neutral-300">Watchlist</span> playlist syncs into your library
+              <p className="mt-1 text-xs text-muted">
+                Connected. Your <span className="text-muted">Watchlist</span> playlist syncs into your library
                 automatically on open.
               </p>
               <div className="mt-2 flex items-center gap-3">
@@ -236,24 +236,24 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                   type="button"
                   onClick={syncYoutube}
                   disabled={ytSyncing}
-                  className="rounded border border-line bg-panel-2 px-2 py-1 text-xs text-neutral-300 disabled:opacity-40"
+                  className="rounded border border-line bg-surface-raised px-2 py-1 text-xs text-muted disabled:opacity-40"
                 >
                   {ytSyncing ? 'Syncing…' : 'Sync now'}
                 </button>
-                {ytMsg && <span className="text-[11px] text-neutral-500">{ytMsg}</span>}
+                {ytMsg && <span className="text-[11px] text-subtle">{ytMsg}</span>}
               </div>
             </>
           ) : (
-            <p className="mt-1 text-xs text-neutral-500">
+            <p className="mt-1 text-xs text-subtle">
               Not connected. Connect your YouTube account on the web at{' '}
-              <span className="text-neutral-300">brainerd.dev/watch</span> to import your Watchlist playlist.
+              <span className="text-muted">brainerd.dev/watch</span> to import your Watchlist playlist.
             </p>
           )}
         </section>
 
         <section className="mt-5 border-t border-line pt-3">
           <span className={label}>Account</span>
-          {user?.email && <p className="mt-1 truncate text-xs text-neutral-400">{user.email}</p>}
+          {user?.email && <p className="mt-1 truncate text-xs text-muted">{user.email}</p>}
           <div className="mt-2 flex items-center justify-between">
             <button
               type="button"
@@ -261,14 +261,14 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                 void signOut();
                 onClose();
               }}
-              className="text-xs text-neutral-500 transition-colors hover:text-red-400"
+              className="text-xs text-subtle transition-colors hover:text-danger"
             >
               Sign out
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded bg-accent px-3 py-1.5 text-xs text-white transition-colors hover:bg-accent-hover"
+              className="rounded bg-accent px-3 py-1.5 text-xs text-on-accent transition-colors hover:bg-accent-hover"
             >
               Done
             </button>

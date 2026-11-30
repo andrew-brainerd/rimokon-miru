@@ -20,13 +20,13 @@ export const LibraryView = () => {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-subtle">
           {services.length > 0 ? `${services.length} service${services.length === 1 ? '' : 's'} configured` : 'No services set'}
         </p>
         <button
           type="button"
           onClick={() => setSettingsOpen(true)}
-          className="rounded border border-line px-2 py-1 text-xs text-neutral-300 transition-colors hover:text-white"
+          className="rounded border border-line px-2 py-1 text-xs text-muted transition-colors hover:text-fg"
         >
           My services
         </button>
@@ -35,9 +35,9 @@ export const LibraryView = () => {
       <WatchSearch existingIds={existingIds} onChanged={load} />
 
       {loading && !data ? (
-        <p className="text-sm text-neutral-500">Loading your library…</p>
+        <p className="text-sm text-subtle">Loading your library…</p>
       ) : error ? (
-        <p className="text-sm text-red-400">Couldn&apos;t load library — {error}</p>
+        <p className="text-sm text-danger">Couldn&apos;t load library — {error}</p>
       ) : (
         <Library items={items} services={services} onChanged={load} />
       )}

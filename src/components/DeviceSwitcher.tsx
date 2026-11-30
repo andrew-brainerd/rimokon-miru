@@ -17,7 +17,7 @@ export const DeviceSwitcher = ({ onManage }: DeviceSwitcherProps) => {
       <button
         type="button"
         onClick={onManage}
-        className="rounded-full border border-line bg-panel-2 px-3 py-1 text-sm text-neutral-400 transition-colors hover:text-neutral-200"
+        className="rounded-full border border-line bg-surface-raised px-3 py-1 text-sm text-muted transition-colors hover:text-fg"
       >
         Add a Roku
       </button>
@@ -30,7 +30,7 @@ export const DeviceSwitcher = ({ onManage }: DeviceSwitcherProps) => {
         value={activeId ?? ''}
         onChange={e => setActive(e.target.value)}
         aria-label="Active device"
-        className="max-w-[60vw] appearance-none truncate rounded-full border border-line bg-panel-2 py-1 pl-3.5 pr-8 text-sm font-semibold text-neutral-100 focus:outline-none focus-visible:outline-none"
+        className="max-w-[60vw] appearance-none truncate rounded-full border border-line bg-surface-raised py-1 pl-3.5 pr-8 text-sm font-semibold text-fg focus:outline-none focus-visible:outline-none"
       >
         {!activeId && (
           <option value="" disabled>
@@ -44,7 +44,7 @@ export const DeviceSwitcher = ({ onManage }: DeviceSwitcherProps) => {
         ))}
       </select>
       <svg
-        className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-neutral-400"
+        className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-muted"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

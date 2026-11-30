@@ -19,7 +19,7 @@ export const RemoteTab = () => {
           <PinnedShortcuts ip={active.ip} pinnedIds={active.pinnedShortcuts ?? []} />
         </>
       ) : (
-        <p className="text-center text-sm text-neutral-500">
+        <p className="text-center text-sm text-subtle">
           No device selected. Add or pick a Roku in Settings&nbsp;⚙.
         </p>
       )}

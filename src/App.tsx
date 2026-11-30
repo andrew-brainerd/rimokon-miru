@@ -80,7 +80,7 @@ export const App = () => {
   const immersive = isMobile && orientation === 'landscape' && coverTab;
 
   if (!ready) {
-    return <div className="flex min-h-full items-center justify-center text-sm text-neutral-500">Loading…</div>;
+    return <div className="flex min-h-full items-center justify-center text-sm text-subtle">Loading…</div>;
   }
 
   if (!user) {
@@ -107,7 +107,7 @@ export const App = () => {
                 type="button"
                 aria-label="Settings"
                 onClick={() => setSettingsOpen(true)}
-                className="text-neutral-500 transition-colors hover:text-neutral-300"
+                className="text-subtle transition-colors hover:text-muted"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <circle cx="12" cy="12" r="3" />
@@ -132,8 +132,8 @@ export const App = () => {
                 onClick={() => setTab(t.id)}
                 className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
                   tab === t.id
-                    ? 'border-accent text-white'
-                    : 'border-transparent text-neutral-500 hover:text-neutral-300'
+                    ? 'border-accent text-fg'
+                    : 'border-transparent text-subtle hover:text-muted'
                 }`}
               >
                 {t.label}

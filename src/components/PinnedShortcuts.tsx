@@ -35,14 +35,14 @@ const PinnedButton = ({ app, ip, onLaunch }: PinnedButtonProps) => {
       title={app.name}
       // Same size as the control keys, but filled (they're outline-only) so shortcuts read as distinct
       // and app logos have a background for contrast.
-      className={`${remoteButtonClass} bg-panel-2`}
+      className={`${remoteButtonClass} bg-surface-raised`}
     >
       {CustomIcon ? (
         <CustomIcon className="h-7 w-7" />
       ) : icon ? (
         <img src={icon} alt="" className="h-6 w-full object-contain" />
       ) : (
-        <span className="truncate px-1 text-[11px] font-medium text-neutral-300">{app.name}</span>
+        <span className="truncate px-1 text-[11px] font-medium text-muted">{app.name}</span>
       )}
     </button>
   );

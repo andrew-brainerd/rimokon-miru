@@ -27,11 +27,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (!error) return this.props.children;
 
     return (
-      <div className="h-full overflow-auto bg-canvas p-4 text-sm text-red-300">
-        <p className="mb-2 font-semibold text-red-400">Something crashed</p>
-        <pre className="whitespace-pre-wrap break-words text-xs text-red-300">{error.message}</pre>
-        {error.stack && <pre className="mt-3 whitespace-pre-wrap break-words text-[10px] text-neutral-500">{error.stack}</pre>}
-        {info && <pre className="mt-3 whitespace-pre-wrap break-words text-[10px] text-neutral-600">{info}</pre>}
+      <div className="h-full overflow-auto bg-canvas p-4 text-sm text-danger">
+        <p className="mb-2 font-semibold text-danger">Something crashed</p>
+        <pre className="whitespace-pre-wrap break-words text-xs text-danger">{error.message}</pre>
+        {error.stack && <pre className="mt-3 whitespace-pre-wrap break-words text-[10px] text-subtle">{error.stack}</pre>}
+        {info && <pre className="mt-3 whitespace-pre-wrap break-words text-[10px] text-subtle">{info}</pre>}
       </div>
     );
   }
