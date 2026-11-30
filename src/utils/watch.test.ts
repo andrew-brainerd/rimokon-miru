@@ -7,7 +7,8 @@ import {
   myServiceOptions,
   nextEpisode,
   progressLabel,
-  serviceLeavingDates
+  serviceLeavingDates,
+  statusAfterCast
 } from '@/utils/watch';
 
 const option = (id: string, type: string, extra: Partial<StreamingOption> = {}): StreamingOption => ({
@@ -28,7 +29,12 @@ const item = (options: StreamingOption[], extra: Partial<WatchListItem> = {}): W
 describe('myServiceOptions', () => {
   it('keeps one included option per service the user has', () => {
     const result = myServiceOptions(
-      item([option('netflix', 'subscription'), option('netflix', 'subscription'), option('hulu', 'rent'), option('max', 'subscription')]),
+      item([
+        option('netflix', 'subscription'),
+        option('netflix', 'subscription'),
+        option('hulu', 'rent'),
+        option('max', 'subscription')
+      ]),
       ['netflix', 'hulu']
     );
     expect(result.map(o => o.service.id)).toEqual(['netflix']);
@@ -40,7 +46,8 @@ describe('myServiceOptions', () => {
 });
 
 describe('leaving dates', () => {
-  const soon = (id: string, expiresOn: number, type = 'subscription') => option(id, type, { expiresSoon: true, expiresOn });
+  const soon = (id: string, expiresOn: number, type = 'subscription') =>
+    option(id, type, { expiresSoon: true, expiresOn });
 
   it('takes the earliest included listing per service', () => {
     const dates = serviceLeavingDates(item([soon('netflix', 300), soon('netflix', 200), soon('hulu', 100, 'rent')]), [
@@ -81,5 +88,13 @@ describe('episode progress', () => {
     const withSeasons = item([]);
     withSeasons.media!.seasons = [{ episodes: [{}, {}] }, { episodes: [{}] }];
     expect(episodeCounts(withSeasons)).toEqual([2, 1]);
+  });
+});
+
+describe('statusAfterCast', () => {
+  it('starts only Watchlist titles', () => {
+    expect(statusAfterCast('watchlist')).toBe('watching');
+    expect(statusAfterCast('completed')).toBe('completed');
+    expect(statusAfterCast('dropped')).toBe('dropped');
   });
 });

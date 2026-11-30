@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useWatchStore } from '@/stores/watchStore';
+import { useWatchStore, visibleItems } from '@/stores/watchStore';
 import { usePrefsStore } from '@/stores/prefsStore';
 import { useOrientation } from '@/hooks/useOrientation';
 import { requiresRental } from '@/utils/roku';
@@ -11,7 +11,7 @@ import type { WatchStatus } from '@/types/watch';
 const SHOWN_STATUSES: WatchStatus[] = ['watching', 'watchlist'];
 
 export const WatchView = () => {
-  const { data, loading, error } = useWatchStore();
+  const { data, loading, error, pendingRemoval } = useWatchStore();
   const showRentalTitles = usePrefsStore(s => s.showRentalTitles);
   const sortKey = usePrefsStore(s => s.watchSortKey);
   const sortAsc = usePrefsStore(s => s.watchSortAsc);
@@ -19,13 +19,12 @@ export const WatchView = () => {
   const toggleWatchSortDir = usePrefsStore(s => s.toggleWatchSortDir);
   const orientation = useOrientation();
 
-  const rawItems = data?.items;
   const items = useMemo(() => {
-    const shown = (rawItems ?? [])
+    const shown = visibleItems(data, pendingRemoval)
       .filter(item => SHOWN_STATUSES.includes(item.status))
       .filter(item => showRentalTitles || !requiresRental(item));
     return sortWatchItems(shown, sortKey, sortAsc);
-  }, [rawItems, showRentalTitles, sortKey, sortAsc]);
+  }, [data, pendingRemoval, showRentalTitles, sortKey, sortAsc]);
 
   if (loading && !data) return <p className="text-sm text-subtle">Loading your watchlist…</p>;
   if (error) return <p className="text-sm text-danger">Couldn&apos;t load watchlist — {error}</p>;

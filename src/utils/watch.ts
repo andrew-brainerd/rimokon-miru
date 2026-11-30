@@ -19,7 +19,8 @@ export const myServiceOptions = (item: WatchListItem, myServices: string[]): Str
   const mine = new Set(myServices);
   const byService = new Map<string, StreamingOption>();
   for (const option of item.media?.streamingOptions ?? []) {
-    const included = option.service.id === 'youtube' || (mine.has(option.service.id) && INCLUDED_TYPES.has(option.type));
+    const included =
+      option.service.id === 'youtube' || (mine.has(option.service.id) && INCLUDED_TYPES.has(option.type));
     if (included && !byService.has(option.service.id)) byService.set(option.service.id, option);
   }
   return [...byService.values()];
@@ -66,3 +67,6 @@ export const nextEpisode = (progress: Episode | undefined, counts: number[]): Ep
   }
   return { season: progress.season, episode: progress.episode + 1 };
 };
+
+/** Mirrors brainerd-api: a cast starts a Watchlist title; other statuses keep theirs. */
+export const statusAfterCast = (status: WatchStatus): WatchStatus => (status === 'watchlist' ? 'watching' : status);

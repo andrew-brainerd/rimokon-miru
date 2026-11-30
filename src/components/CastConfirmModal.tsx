@@ -9,8 +9,9 @@ import { useCastTitleStore } from '@/stores/castTitleStore';
 import { useNavStore } from '@/stores/navStore';
 import { rokuKeypress, rokuLaunch } from '@/api/ipc';
 import { markWatchItemCast, updateWatchItem } from '@/api/watchApi';
+import { setStatus } from '@/stores/watchActions';
+import { statusAfterCast } from '@/utils/watch';
 import { accessLabel, accessNote, castableServices, ownsAddon, PROFILE_GATE_APPS } from '@/utils/roku';
-import { successFeedback } from '@/utils/haptics';
 
 // Prime/Disney show a profile picker on launch; after casting we wait this long, then press Select to
 // pick the highlighted default profile so the deep link continues. Tuned on-device.
@@ -77,12 +78,9 @@ export const CastConfirmModal = () => {
   };
 
   // Marking done from here saves a trip to the Library tab once you've finished something. It drops the
-  // title out of the Watch tab (completed isn't a shown status), so it closes the modal too; the Library
-  // status picker is the way back.
+  // title out of the Watch tab (completed isn't a shown status), so it closes the modal; the toast offers Undo.
   const markCompleted = () => {
-    successFeedback();
-    patchItem(pending.id, { status: 'completed' });
-    updateWatchItem(pending.id, { status: 'completed' }).catch(() => {});
+    void setStatus(pending, 'completed');
     clear();
   };
 
@@ -92,7 +90,8 @@ export const CastConfirmModal = () => {
       setCastTitle(active.ip, title, roku.channelId);
       // Stamp the cast for the "Last watched" sort — locally first so the order updates immediately,
       // then on the account so the other clients agree.
-      patchItem(pending.id, { lastCastAt: Date.now() });
+      // The server also starts a Watchlist title (watch spec W-E1); mirror it so the badge moves now.
+      patchItem(pending.id, { lastCastAt: Date.now(), status: statusAfterCast(pending.status) });
       markWatchItemCast(pending.id).catch(() => {});
       if (roku.contentId) {
         rokuLaunch(active.ip, roku.channelId, roku.contentId, roku.mediaType).catch(() => {});

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useWatchStore } from '@/stores/watchStore';
+import { useWatchStore, visibleItems } from '@/stores/watchStore';
 import { usePrefsStore } from '@/stores/prefsStore';
 import { requiresRental } from '@/utils/roku';
 import { WatchSearch } from '@/components/WatchSearch';
@@ -7,12 +7,12 @@ import { Library } from '@/components/Library';
 import { ServicesModal } from '@/components/ServicesModal';
 
 export const LibraryView = () => {
-  const { data, loading, error, load } = useWatchStore();
+  const { data, loading, error, load, pendingRemoval } = useWatchStore();
   const showRentalTitles = usePrefsStore(s => s.showRentalTitles);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const allItems = data?.items ?? [];
-  const items = allItems.filter(item => showRentalTitles || !requiresRental(item));
+  const items = visibleItems(data, pendingRemoval).filter(item => showRentalTitles || !requiresRental(item));
   const services = data?.settings.services ?? [];
   // Dedup search against the full list (including hidden rentals) so we don't re-offer an existing title.
   const existingIds = useMemo(() => new Set(allItems.map(item => item.id)), [allItems]);
@@ -39,7 +39,7 @@ export const LibraryView = () => {
       ) : error ? (
         <p className="text-sm text-danger">Couldn&apos;t load library — {error}</p>
       ) : (
-        <Library items={items} services={services} onChanged={load} />
+        <Library items={items} services={services} />
       )}
 
       <ServicesModal open={settingsOpen} current={services} onClose={() => setSettingsOpen(false)} onSaved={load} />

@@ -38,7 +38,7 @@ export const WatchPoster = ({ item, services, onSelect, label }: WatchPosterProp
       <span className="absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-1">
         <span className="flex flex-col items-start gap-1">
           {leaving !== null && (
-            <span className="rounded-full bg-warning px-1.5 py-0.5 text-[10px] font-semibold text-black shadow">
+            <span className="whitespace-nowrap rounded-full bg-warning px-1.5 py-0.5 text-[10px] font-semibold text-black shadow">
               Leaving {formatLeavingDate(leaving)}
             </span>
           )}

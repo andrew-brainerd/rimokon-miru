@@ -18,6 +18,7 @@ import { CastConfirmModal } from '@/components/CastConfirmModal';
 import { TrailerModal } from '@/components/TrailerModal';
 import { SettingsModal } from '@/components/SettingsModal';
 import { Background } from '@/components/Background';
+import { UndoToast } from '@/components/UndoToast';
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'remote', label: 'Remote' },
@@ -157,6 +158,7 @@ export const App = () => {
         </main>
 
         <CastConfirmModal />
+        <UndoToast />
         <TrailerModal />
         <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       </div>

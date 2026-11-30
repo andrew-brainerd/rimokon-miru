@@ -1,60 +1,31 @@
-import { useDeviceStore } from '@/stores/deviceStore';
-import { useCastStore } from '@/stores/castStore';
-import { useTrailerStore } from '@/stores/trailerStore';
-import { useWatchStore } from '@/stores/watchStore';
-import { removeFromWatch, updateWatchItem } from '@/api/watchApi';
-import { pickRokuDeepLink } from '@/utils/roku';
-import type { WatchListItem, WatchStatus } from '@/types/watch';
-
-const STATUS_ORDER: WatchStatus[] = ['watching', 'watchlist', 'completed', 'dropped'];
-const STATUS_LABELS: Record<WatchStatus, string> = {
-  watching: 'Watching',
-  watchlist: 'Watchlist',
-  completed: 'Completed',
-  dropped: 'Dropped'
-};
+import { useCallback, useState } from 'react';
+import { DetailSheet } from '@/components/DetailSheet';
+import { formatLeavingDate, leavingDate, progressLabel, WATCH_STATUS_LABELS, WATCH_STATUS_ORDER } from '@/utils/watch';
+import type { WatchListItem } from '@/types/watch';
 
 interface LibraryProps {
   items: WatchListItem[];
   services: string[];
-  onChanged: () => void | Promise<void>;
 }
 
-export const Library = ({ items, services, onChanged }: LibraryProps) => {
-  const { devices, activeId } = useDeviceStore();
-  const active = devices.find(d => d.id === activeId);
-  const requestCast = useCastStore(s => s.request);
-  const openTrailer = useTrailerStore(s => s.open);
-  const patchItem = useWatchStore(s => s.patchItem);
+const subtitle = (item: WatchListItem) =>
+  item.media?.showType === 'video'
+    ? item.media?.youtube?.channelTitle
+      ? `YouTube · ${item.media.youtube.channelTitle}`
+      : 'YouTube'
+    : `${item.media?.showType === 'series' ? 'Series' : 'Movie'}${item.media?.year ? ` · ${item.media.year}` : ''}`;
 
-  const cast = (item: WatchListItem) => {
-    const roku = pickRokuDeepLink(item, services);
-    if (!active || !roku?.channelId) return;
-    requestCast(item);
-  };
-
-  const toggleFavorite = (item: WatchListItem) => {
-    const favorite = !item.favorite;
-    patchItem(item.id, { favorite }); // optimistic
-    updateWatchItem(item.id, { favorite }).catch(() => {});
-  };
-
-  const changeStatus = async (item: WatchListItem, status: WatchStatus) => {
-    if (status === item.status) return;
-    await updateWatchItem(item.id, { status });
-    await onChanged();
-  };
-
-  const remove = async (item: WatchListItem) => {
-    await removeFromWatch(item.id);
-    await onChanged();
-  };
+// Grouped by status; tapping a row opens its detail sheet (rimokon-miru spec UI-3)
+export const Library = ({ items, services }: LibraryProps) => {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const close = useCallback(() => setOpenId(null), []);
+  const openItem = openId ? items.find(item => item.id === openId) : undefined;
 
   if (items.length === 0) {
     return <p className="text-sm text-subtle">Your watchlist is empty — search above to add something.</p>;
   }
 
-  const groups = STATUS_ORDER.map(status => ({
+  const groups = WATCH_STATUS_ORDER.map(status => ({
     status,
     items: items.filter(i => i.status === status)
   })).filter(g => g.items.length > 0);
@@ -64,98 +35,56 @@ export const Library = ({ items, services, onChanged }: LibraryProps) => {
       {groups.map(group => (
         <section key={group.status}>
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-subtle">
-            {STATUS_LABELS[group.status]} ({group.items.length})
+            {WATCH_STATUS_LABELS[group.status]} ({group.items.length})
           </h2>
           <div className="flex flex-col gap-2">
             {group.items.map(item => {
-              const roku = pickRokuDeepLink(item, services);
-              const trailer = item.media?.trailer;
+              const leaving = leavingDate(item, services);
+              const progress = progressLabel(item);
               return (
-                <div key={item.id} className="rounded-lg border border-line bg-surface p-2">
-                  <div className="flex items-center gap-3">
-                    {item.media?.poster ? (
-                      <img src={item.media.poster} alt="" className="h-16 w-11 shrink-0 rounded object-cover" />
-                    ) : (
-                      <div className="h-16 w-11 shrink-0 rounded bg-surface-raised" />
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setOpenId(item.id)}
+                  className="flex items-center gap-3 rounded-lg border border-line bg-surface p-2 text-left active:bg-surface-raised"
+                >
+                  {item.media?.poster ? (
+                    <img src={item.media.poster} alt="" className="h-16 w-11 shrink-0 rounded object-cover" />
+                  ) : (
+                    <div className="h-16 w-11 shrink-0 rounded bg-surface-raised" />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm text-fg">
+                      {item.favorite && <span className="mr-1 text-warning">★</span>}
+                      {item.media?.title ?? item.id}
+                    </span>
+                    <span className="block truncate text-xs text-subtle">{subtitle(item)}</span>
+                    {(leaving !== null || progress) && (
+                      <span className="mt-1 flex gap-1">
+                        {leaving !== null && (
+                          <span className="rounded-full bg-warning px-1.5 py-0.5 text-[10px] font-semibold text-black">
+                            Leaving {formatLeavingDate(leaving)}
+                          </span>
+                        )}
+                        {progress && (
+                          <span className="rounded-full bg-surface-raised px-1.5 py-0.5 text-[10px] font-semibold text-fg">
+                            {progress}
+                          </span>
+                        )}
+                      </span>
                     )}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-fg">{item.media?.title ?? item.id}</p>
-                      <p className="truncate text-xs text-subtle">
-                        {item.media?.showType === 'video'
-                          ? item.media?.youtube?.channelTitle
-                            ? `YouTube · ${item.media.youtube.channelTitle}`
-                            : 'YouTube'
-                          : `${item.media?.showType === 'series' ? 'Series' : 'Movie'}${
-                              item.media?.year ? ` · ${item.media.year}` : ''
-                            }`}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => toggleFavorite(item)}
-                      aria-label={item.favorite ? 'Remove from favorites' : 'Add to favorites'}
-                      title={item.favorite ? 'Favorited' : 'Add to favorites'}
-                      className={`shrink-0 p-1 transition-colors ${
-                        item.favorite ? 'text-warning' : 'text-subtle hover:text-warning'
-                      }`}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-5 w-5"
-                        fill={item.favorite ? 'currentColor' : 'none'}
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M12 2.5l2.9 6.06 6.6.62-4.98 4.4 1.46 6.48L12 16.9l-5.98 3.16 1.46-6.48L2.5 9.18l6.6-.62L12 2.5z" />
-                      </svg>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!active || !roku?.channelId}
-                      onClick={() => cast(item)}
-                      title={!active ? 'Select a device first' : !roku?.channelId ? 'No deep link for this title' : 'Cast to TV'}
-                      className="shrink-0 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-40"
-                    >
-                      Cast
-                    </button>
-                  </div>
-
-                  <div className="mt-2 flex items-center gap-2">
-                    <select
-                      value={item.status}
-                      onChange={e => changeStatus(item, e.target.value as WatchStatus)}
-                      className="rounded border border-line bg-surface-raised px-2 py-1 text-xs text-muted"
-                    >
-                      {STATUS_ORDER.map(status => (
-                        <option key={status} value={status}>
-                          {STATUS_LABELS[status]}
-                        </option>
-                      ))}
-                    </select>
-                    {trailer && (
-                      <button
-                        type="button"
-                        onClick={() => openTrailer(item.media?.title ?? item.id, trailer.key)}
-                        className="text-xs text-muted transition-colors hover:text-fg"
-                      >
-                        Trailer
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => remove(item)}
-                      className="ml-auto text-xs text-subtle transition-colors hover:text-danger"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
+                  </span>
+                  <span aria-hidden="true" className="shrink-0 pr-1 text-lg text-subtle">
+                    ›
+                  </span>
+                </button>
               );
             })}
           </div>
         </section>
       ))}
+
+      {openItem && <DetailSheet item={openItem} services={services} onClose={close} />}
     </div>
   );
 };
