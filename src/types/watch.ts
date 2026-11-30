@@ -24,12 +24,27 @@ export interface StreamingOption {
   link: string;
   price?: { formatted: string };
   roku?: RokuDeepLink;
+  // Set by the streaming API when the listing leaves the service soon; expiresOn is unix seconds.
+  expiresSoon?: boolean;
+  expiresOn?: number;
 }
 
 export interface Trailer {
   site: string;
   key: string;
   name?: string;
+}
+
+export interface WatchSeason {
+  title?: string;
+  episodes: unknown[];
+}
+
+// The last episode watched
+export interface SeriesProgress {
+  season: number;
+  episode: number;
+  updatedAt?: number;
 }
 
 export interface WatchMedia {
@@ -40,7 +55,12 @@ export interface WatchMedia {
   showType: ShowType;
   title: string;
   year?: number;
+  overview?: string;
+  genres?: { id: string; name: string }[];
+  runtime?: number;
+  seasonCount?: number;
   poster?: string;
+  seasons?: WatchSeason[];
   streamingOptions: StreamingOption[];
   trailer?: Trailer;
 }
@@ -53,6 +73,7 @@ export interface WatchListItem {
   updatedAt?: number;
   // Last time this title was cast to a TV (stamped server-side on a confirmed cast).
   lastCastAt?: number;
+  progress?: SeriesProgress;
   media?: WatchMedia;
   // Streaming service id the user picked to cast this title (persisted via the API).
   preferredService?: string;
@@ -75,5 +96,10 @@ export interface WatchSearchResult {
   title: string;
   showType: ShowType;
   year?: number;
+  overview?: string;
+  genres?: { id: string; name: string }[];
+  runtime?: number;
+  seasonCount?: number;
   poster?: string;
+  seasons?: WatchSeason[];
 }

@@ -1,7 +1,9 @@
 import { useDeviceStore } from '@/stores/deviceStore';
 import { useCastStore } from '@/stores/castStore';
 import { useOrientation } from '@/hooks/useOrientation';
+import { useWatchStore } from '@/stores/watchStore';
 import { CoverFlow } from '@/components/CoverFlow';
+import { WatchPoster } from '@/components/WatchPoster';
 import type { WatchListItem } from '@/types/watch';
 
 interface MediaBrowseProps {
@@ -16,6 +18,8 @@ export const MediaBrowse = ({ items, emptyText }: MediaBrowseProps) => {
   const active = devices.find(d => d.id === activeId);
   const orientation = useOrientation();
   const requestCast = useCastStore(s => s.request);
+  // `?? []` stays outside the selector (a fresh [] per render loops useSyncExternalStore)
+  const services = useWatchStore(s => s.data?.settings.services) ?? [];
 
   // Selecting a title always opens the confirm modal; it validates device + deep link and explains when
   // a cast isn't possible, rather than silently doing nothing here.
@@ -36,24 +40,13 @@ export const MediaBrowse = ({ items, emptyText }: MediaBrowseProps) => {
       </p>
       <div className="grid grid-cols-3 gap-2">
         {items.map(item => (
-          <button
+          <WatchPoster
             key={item.id}
-            type="button"
-            onClick={() => cast(item)}
-            title={item.media?.title ? `Cast ${item.media.title}` : undefined}
-            className="relative aspect-[2/3] overflow-hidden rounded-lg border border-line bg-surface-raised active:opacity-80"
-          >
-            {item.media?.poster ? (
-              <img src={item.media.poster} alt={item.media?.title ?? ''} className="h-full w-full object-cover" />
-            ) : (
-              <span className="flex h-full items-center justify-center p-2 text-center text-[11px] text-muted">
-                {item.media?.title ?? item.id}
-              </span>
-            )}
-            <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/85 to-transparent px-1.5 pb-1 pt-5 text-left text-[10px] font-medium text-fg">
-              {item.media?.title}
-            </span>
-          </button>
+            item={item}
+            services={services}
+            onSelect={() => cast(item)}
+            label={item.media?.title ? `Cast ${item.media.title}` : undefined}
+          />
         ))}
       </div>
     </div>
