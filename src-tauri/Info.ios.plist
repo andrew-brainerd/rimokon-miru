@@ -17,5 +17,11 @@
     <key>NSAllowsLocalNetworking</key>
     <true/>
   </dict>
+  <!-- iOS 27 closes apps that don't use scenes; tao 0.35 only uses them when this is true. -->
+  <key>UIApplicationSceneManifest</key>
+  <dict>
+    <key>UIApplicationSupportsMultipleScenes</key>
+    <true/>
+  </dict>
 </dict>
 </plist>
