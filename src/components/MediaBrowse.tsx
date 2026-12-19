@@ -66,7 +66,7 @@ export const MediaBrowse = ({ items, emptyText, controls }: MediaBrowseProps) =>
         className={`grid gap-2 ${
           isMobile
             ? 'grid-cols-3'
-            : 'grid-cols-[repeat(auto-fill,minmax(120px,1fr))] min-[820px]:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] min-[820px]:gap-3'
+            : 'grid-cols-[repeat(auto-fill,minmax(120px,1fr))] min-[820px]:grid-cols-[repeat(auto-fill,minmax(clamp(150px,72px+8vw,240px),1fr))] min-[820px]:gap-3'
         }`}
       >
         {items.map(item => (

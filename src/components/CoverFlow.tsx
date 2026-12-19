@@ -39,7 +39,7 @@ export const CoverFlow = ({ items, onSelect }: CoverFlowProps) => {
 
   // Cover art is sized off the actual carousel area so it fills the screen (esp. landscape immersive mode)
   // instead of sitting as a small fixed block. Reflection eats into the area below, so cap ~72% of height.
-  const coverH = Math.max(120, Math.min(stage.h * 0.72, stage.w * 0.42, 460));
+  const coverH = Math.max(120, Math.min(stage.h * 0.72, stage.w * 0.42));
   const coverW = coverH * POSTER_RATIO;
 
   useLayoutEffect(() => {
