@@ -11,21 +11,23 @@ interface WatchPosterProps {
 
 const MAX_LOGOS = 3;
 
-// The web /watch poster tile (rimokon-miru spec UI-2): title over a bottom gradient, service logos, and
-// leaving / progress / favorite badges
+// The web /watch poster tile (rimokon-miru spec UI-2): service logos and leaving / progress / favorite
+// badges, with the title over a bottom gradient on hover or when the art has none
 export const WatchPoster = ({ item, services, onSelect, label }: WatchPosterProps) => {
   const media = item.media;
   const title = media?.title ?? item.id;
   const logos = myServiceOptions(item, services);
   const leaving = leavingDate(item, services);
   const progress = progressLabel(item);
+  // Poster art carries its own title; YouTube thumbnails and missing art don't
+  const showTitle = !media?.poster || item.showType === 'video';
 
   return (
     <button
       type="button"
       onClick={onSelect}
       title={label}
-      className="relative block aspect-[2/3] w-full overflow-hidden rounded-lg bg-surface-raised text-left shadow-lg shadow-black/30 ring-1 ring-line active:opacity-80"
+      className="group relative block aspect-[2/3] w-full overflow-hidden rounded-lg bg-surface-raised text-left shadow-lg shadow-black/30 ring-1 ring-line active:opacity-80"
     >
       {media?.poster ? (
         <img src={media.poster} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
@@ -55,10 +57,16 @@ export const WatchPoster = ({ item, services, onSelect, label }: WatchPosterProp
         )}
       </span>
 
-      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-2 pb-2 pt-10 text-fg">
+      <span
+        className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent transition-opacity ${
+          showTitle ? '' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+        } px-2 pt-10 text-fg ${logos.length > 0 ? 'pb-9' : 'pb-2'}`}
+      >
         <span className="line-clamp-2 text-[13px] font-semibold leading-tight">{title}</span>
+      </span>
+      <span className="absolute bottom-2 left-2">
         {logos.length > 0 && (
-          <span className="mt-1.5 flex items-center gap-1">
+          <span className="flex items-center gap-1">
             {logos.slice(0, MAX_LOGOS).map(option => (
               <ServiceLogo key={option.service.id} service={option.service} />
             ))}

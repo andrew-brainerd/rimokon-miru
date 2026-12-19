@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { useDeviceStore } from '@/stores/deviceStore';
 import { useDetailStore } from '@/stores/detailStore';
 import { useCoverFlow } from '@/hooks/useCoverFlow';
@@ -11,11 +13,12 @@ import type { WatchListItem } from '@/types/watch';
 interface MediaBrowseProps {
   items: WatchListItem[];
   emptyText: string;
+  controls?: ReactNode;
 }
 
 // Shared cover browser: a poster grid or Cover Flow (phones rotate, desktop has a toggle); tapping a title opens its
 // detail sheet. Used by the Watch and Favorites tabs.
-export const MediaBrowse = ({ items, emptyText }: MediaBrowseProps) => {
+export const MediaBrowse = ({ items, emptyText, controls }: MediaBrowseProps) => {
   const { devices, activeId } = useDeviceStore();
   const active = devices.find(d => d.id === activeId);
   const coverFlow = useCoverFlow();
@@ -33,21 +36,22 @@ export const MediaBrowse = ({ items, emptyText }: MediaBrowseProps) => {
     return <CoverFlow items={items} onSelect={open} />;
   }
 
-  const hint = (
-    <p className="text-xs text-subtle">
-      {active
-        ? `${isMobile ? 'Tap' : 'Click'} a poster to play it on ${active.name}`
-        : 'Add or pick a Roku in Settings to play titles'}
-    </p>
+  const toolbar = (
+    <>
+      {(controls || !isMobile) && (
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+          {controls ?? <span />}
+          {!isMobile && <ViewToggle />}
+        </div>
+      )}
+      {!active && <p className="text-xs text-subtle">Add or pick a Roku in Settings to play titles</p>}
+    </>
   );
 
   if (coverFlow) {
     return (
       <div className="flex h-full min-h-0 flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          {hint}
-          <ViewToggle />
-        </div>
+        {toolbar}
         <div className="min-h-0 flex-1">
           <CoverFlow items={items} onSelect={open} />
         </div>
@@ -57,14 +61,7 @@ export const MediaBrowse = ({ items, emptyText }: MediaBrowseProps) => {
 
   return (
     <div className="flex flex-col gap-3">
-      {isMobile ? (
-        hint
-      ) : (
-        <div className="flex items-center justify-between gap-3">
-          {hint}
-          <ViewToggle />
-        </div>
-      )}
+      {toolbar}
       <div
         className={`grid gap-2 ${
           isMobile
