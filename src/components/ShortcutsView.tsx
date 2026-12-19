@@ -75,7 +75,7 @@ export const ShortcutsView = () => {
         <section>
           <h2 className="mb-2 text-[11px] uppercase tracking-wide text-subtle">All apps &amp; inputs</h2>
           <p className="mb-3 text-xs text-subtle">Tap the star to pin — pinned shortcuts show on the Remote tab.</p>
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fill,minmax(120px,1fr))]">
             {all.map(app => (
               <ShortcutTile key={app.id} pinned={pinnedIds.includes(app.id)} {...tileProps(app)} />
             ))}

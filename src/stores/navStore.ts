@@ -6,10 +6,13 @@ export type TabId = 'remote' | 'watch' | 'favorites' | 'library' | 'shortcuts';
 
 interface NavStore {
   tab: TabId;
+  // The last tab other than Remote: what a wide desktop window shows beside its always-visible remote.
+  contentTab: TabId;
   setTab: (tab: TabId) => void;
 }
 
 export const useNavStore = create<NavStore>(set => ({
   tab: 'remote',
-  setTab: tab => set({ tab })
+  contentTab: 'watch',
+  setTab: tab => set(tab === 'remote' ? { tab } : { tab, contentTab: tab })
 }));

@@ -14,6 +14,9 @@ interface PrefsState {
   // After confirming a cast, jump to the Remote tab (to see now-playing / control playback).
   switchToRemoteOnCast: boolean;
   setSwitchToRemoteOnCast: (value: boolean) => void;
+  // Browse covers as Cover Flow instead of a poster grid (desktop only; phones use rotation).
+  desktopCoverFlow: boolean;
+  setDesktopCoverFlow: (value: boolean) => void;
   // Ordering of the Watch tab's covers. Picking a sort resets it to that sort's natural direction.
   watchSortKey: WatchSortKey;
   watchSortAsc: boolean;
@@ -30,6 +33,8 @@ export const usePrefsStore = create<PrefsState>()(
       setShowRentalTitles: showRentalTitles => set({ showRentalTitles }),
       switchToRemoteOnCast: true,
       setSwitchToRemoteOnCast: switchToRemoteOnCast => set({ switchToRemoteOnCast }),
+      desktopCoverFlow: false,
+      setDesktopCoverFlow: desktopCoverFlow => set({ desktopCoverFlow }),
       watchSortKey: DEFAULT_WATCH_SORT,
       watchSortAsc: naturalAsc(DEFAULT_WATCH_SORT),
       setWatchSort: watchSortKey => set({ watchSortKey, watchSortAsc: naturalAsc(watchSortKey) }),

@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { useWatchStore, visibleItems } from '@/stores/watchStore';
 import { usePrefsStore } from '@/stores/prefsStore';
-import { useOrientation } from '@/hooks/useOrientation';
+import { useCoverFlow } from '@/hooks/useCoverFlow';
 import { requiresRental } from '@/utils/roku';
+import { isMobile } from '@/utils/platform';
 import { sortWatchItems, WATCH_SORTS } from '@/utils/watchSort';
 import { MediaBrowse } from '@/components/MediaBrowse';
 import type { WatchStatus } from '@/types/watch';
@@ -17,7 +18,7 @@ export const WatchView = () => {
   const sortAsc = usePrefsStore(s => s.watchSortAsc);
   const setWatchSort = usePrefsStore(s => s.setWatchSort);
   const toggleWatchSortDir = usePrefsStore(s => s.toggleWatchSortDir);
-  const orientation = useOrientation();
+  const coverFlow = useCoverFlow();
 
   const items = useMemo(() => {
     const shown = visibleItems(data, pendingRemoval)
@@ -33,12 +34,12 @@ export const WatchView = () => {
     <MediaBrowse items={items} emptyText="Nothing on your watchlist yet — add shows in the Library tab." />
   );
 
-  // Landscape is Cover Flow — a full-bleed browse mode with no room for chrome, so the sort row is
-  // portrait-only (the chosen order still applies to the covers).
-  if (orientation === 'landscape') return browse;
+  // On a phone Cover Flow is a full-bleed browse mode with no room for chrome, so the sort row is dropped
+  // (the chosen order still applies to the covers).
+  if (coverFlow && isMobile) return browse;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={`flex flex-col gap-3 ${coverFlow ? 'h-full' : ''}`}>
       <div className="no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto">
         {WATCH_SORTS.map(sort => {
           const active = sort.key === sortKey;

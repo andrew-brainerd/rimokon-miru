@@ -6,6 +6,7 @@ import { useDeviceStore } from '@/stores/deviceStore';
 import { useBackgroundStore } from '@/stores/backgroundStore';
 import { useNavStore, type TabId } from '@/stores/navStore';
 import { useOrientation } from '@/hooks/useOrientation';
+import { useWideLayout } from '@/hooks/useWideLayout';
 import { isMobile } from '@/utils/platform';
 import { Login } from '@/components/Login';
 import { WatchView } from '@/components/WatchView';
@@ -37,7 +38,11 @@ export const App = () => {
   const watchItems = useWatchStore(s => s.data?.items);
   const orientation = useOrientation();
   // Remote is the default view (quickest to reach); the watchlist loads in the background below.
-  const tab = useNavStore(s => s.tab);
+  // A wide desktop window keeps the remote in a side panel, so its tab is dropped there.
+  const wide = useWideLayout();
+  const navTab = useNavStore(s => s.tab);
+  const contentTab = useNavStore(s => s.contentTab);
+  const tab = wide ? contentTab : navTab;
   const setTab = useNavStore(s => s.setTab);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const lastFocusSyncRef = useRef(0);
@@ -119,43 +124,52 @@ export const App = () => {
           </header>
         )}
 
-        {!immersive && (
-          <nav
-            role="tablist"
-            className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto overflow-y-hidden border-b border-line px-4"
-          >
-            {TABS.map(t => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => setTab(t.id)}
-                className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
-                  tab === t.id
-                    ? 'border-accent text-fg'
-                    : 'border-transparent text-subtle hover:text-muted'
-                }`}
+        <div className="flex min-h-0 flex-1">
+          <div className="flex min-w-0 flex-1 flex-col">
+            {!immersive && (
+              <nav
+                role="tablist"
+                className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto overflow-y-hidden border-b border-line px-4"
               >
-                {t.label}
-              </button>
-            ))}
-          </nav>
-        )}
+                {TABS.filter(t => !wide || t.id !== 'remote').map(t => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === t.id}
+                    onClick={() => setTab(t.id)}
+                    className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
+                      tab === t.id
+                        ? 'border-accent text-fg'
+                        : 'border-transparent text-subtle hover:text-muted'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </nav>
+            )}
 
-        <main className={`min-h-0 flex-1 overflow-y-auto overscroll-y-contain ${immersive ? 'p-2' : 'p-4'}`}>
-          {tab === 'remote' ? (
-            <RemoteTab />
-          ) : tab === 'watch' ? (
-            <WatchView />
-          ) : tab === 'favorites' ? (
-            <FavoritesView />
-          ) : tab === 'library' ? (
-            <LibraryView />
-          ) : (
-            <ShortcutsView />
+            <main className={`min-h-0 flex-1 overflow-y-auto overscroll-y-contain ${immersive ? 'p-2' : 'p-4'}`}>
+              {tab === 'remote' ? (
+                <RemoteTab />
+              ) : tab === 'watch' ? (
+                <WatchView />
+              ) : tab === 'favorites' ? (
+                <FavoritesView />
+              ) : tab === 'library' ? (
+                <LibraryView />
+              ) : (
+                <ShortcutsView />
+              )}
+            </main>
+          </div>
+          {wide && (
+            <aside aria-label="Remote" className="w-80 shrink-0 overflow-y-auto overscroll-y-contain border-l border-line p-4">
+              <RemoteTab />
+            </aside>
           )}
-        </main>
+        </div>
 
         <CastConfirmModal />
         <UndoToast />
