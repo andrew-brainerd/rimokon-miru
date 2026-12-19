@@ -10,9 +10,9 @@ export const PROD_API_BASE = 'https://api.brainerd.dev';
 // point a device at local instead).
 export const LOCAL_API_BASE = 'https://127.0.0.1:5002/api';
 
-// Mobile (device) builds default to prod so they work out in the world; the desktop dev build defaults
-// to local. Either can be overridden per-device via the "Watch server" field.
-export const DEFAULT_API_BASE = isMobile ? PROD_API_BASE : LOCAL_API_BASE;
+// Mobile builds and packaged desktop builds default to prod; only the desktop dev server (`pnpm dev`)
+// defaults to local. Either can be overridden per-device via the "Watch server" field.
+export const DEFAULT_API_BASE = isMobile || import.meta.env.PROD ? PROD_API_BASE : LOCAL_API_BASE;
 
 interface ConfigState {
   apiBase: string;

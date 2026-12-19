@@ -1,6 +1,6 @@
 {
   "name": "rimokon-miru",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,6 +10,7 @@
     "ui:build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "ios:device": "bash scripts/ios-device.sh",
+    "mac:install": "bash scripts/mac-install.sh",
     "icons": "bash scripts/icons.sh",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
