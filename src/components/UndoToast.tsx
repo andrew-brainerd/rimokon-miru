@@ -1,14 +1,19 @@
 import { useToastStore } from '@/stores/toastStore';
 
+interface UndoToastProps {
+  // Clears the bottom tab bar when it's showing
+  aboveTabs: boolean;
+}
+
 // Floats above the content near the bottom safe area
-export const UndoToast = () => {
+export const UndoToast = ({ aboveTabs }: UndoToastProps) => {
   const { notice, settle, undo } = useToastStore();
   if (!notice) return null;
 
   return (
     <div
       className="pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-4"
-      style={{ bottom: 'calc(env(safe-area-inset-bottom) + 1rem)' }}
+      style={{ bottom: `calc(env(safe-area-inset-bottom) + ${aboveTabs ? '4.25rem' : '1rem'})` }}
     >
       <div
         role="status"

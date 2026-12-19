@@ -15,6 +15,7 @@ import { useWideLayout } from '@/hooks/useWideLayout';
 import { setGlobalHotkey } from '@/api/ipc';
 import { usePrefsStore } from '@/stores/prefsStore';
 import { isMac, isMobile } from '@/utils/platform';
+import { BottomTabBar } from '@/components/BottomTabBar';
 import { Login } from '@/components/Login';
 import { WatchView } from '@/components/WatchView';
 import { FavoritesView } from '@/components/FavoritesView';
@@ -104,6 +105,7 @@ export const App = () => {
   const keyboardRemote = !isMobile && !!user && (wide || tab === 'remote');
   useKeyboardRemote({ ip: keyboardRemote ? activeIp : undefined, dpad: !(coverFlow && coverTab) });
   const immersive = isMobile && orientation === 'landscape' && coverTab;
+  const bottomTabs = !wide && !immersive;
 
   if (!ready) {
     return <div className="flex min-h-full items-center justify-center text-sm text-subtle">Loading…</div>;
@@ -120,13 +122,13 @@ export const App = () => {
         className={`relative z-10 mx-auto flex h-full flex-col ${isMobile && orientation === 'portrait' ? 'max-w-md' : 'w-full'}`}
         style={{
           paddingTop: 'env(safe-area-inset-top)',
-          paddingBottom: 'env(safe-area-inset-bottom)',
+          paddingBottom: bottomTabs ? 0 : 'env(safe-area-inset-bottom)',
           paddingLeft: 'env(safe-area-inset-left)',
           paddingRight: 'env(safe-area-inset-right)'
         }}
       >
         {!immersive && (
-          <header className="flex items-center justify-between px-4 pb-2 pt-3">
+          <header className={`flex items-center justify-between px-4 pt-3 ${wide ? 'pb-2' : ''}`}>
             <div className="flex min-w-0 items-center gap-1">
               <DeviceSwitcher onManage={() => setSettingsOpen(true)} />
               {activeIp && (wide || tab === 'remote') && <PowerButton ip={activeIp} />}
@@ -149,12 +151,12 @@ export const App = () => {
 
         <div className="flex min-h-0 flex-1">
           <div className="flex min-w-0 flex-1 flex-col">
-            {!immersive && (
+            {wide && (
               <nav
                 role="tablist"
                 className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto overflow-y-hidden border-b border-line px-4"
               >
-                {TABS.filter(t => !wide || t.id !== 'remote').map(t => (
+                {TABS.filter(t => t.id !== 'remote').map(t => (
                   <button
                     key={t.id}
                     type="button"
@@ -173,7 +175,7 @@ export const App = () => {
               </nav>
             )}
 
-            <main className={`min-h-0 flex-1 overflow-y-auto overscroll-y-contain ${immersive ? 'p-2' : 'p-4'}`}>
+            <main className={`min-h-0 flex-1 overflow-y-auto overscroll-y-contain ${immersive ? 'p-2' : wide ? 'p-4' : 'px-4 pb-4 pt-2'}`}>
               {tab === 'remote' ? (
                 <RemoteTab />
               ) : tab === 'watch' ? (
@@ -194,8 +196,10 @@ export const App = () => {
           )}
         </div>
 
+        {bottomTabs && <BottomTabBar tabs={TABS} active={tab} onSelect={setTab} />}
+
         <CastConfirmModal />
-        <UndoToast />
+        <UndoToast aboveTabs={bottomTabs} />
         <TrailerModal />
         <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       </div>
