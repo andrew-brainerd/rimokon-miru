@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useDeviceStore } from '@/stores/deviceStore';
-import { rokuDeviceInfo } from '@/api/ipc';
+import { rokuDeviceInfo, rokuDiscover, type FoundRoku } from '@/api/ipc';
 
 export const DeviceBar = () => {
   const { devices, activeId, addDevice, removeDevice, setActive } = useDeviceStore();
   const [name, setName] = useState('');
   const [ip, setIp] = useState('');
   const [status, setStatus] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [found, setFound] = useState<FoundRoku[] | null>(null);
 
   const active = devices.find(d => d.id === activeId);
   const activeIp = active?.ip;
@@ -29,6 +31,14 @@ export const DeviceBar = () => {
       cancelled = true;
     };
   }, [activeIp]);
+
+  const find = async () => {
+    setSearching(true);
+    setFound(null);
+    // A failed search (no network) reads the same as an empty one: nothing found, check the Wi-Fi
+    setFound(await rokuDiscover().catch(() => []));
+    setSearching(false);
+  };
 
   const onAdd = () => {
     const trimmedIp = ip.trim();
@@ -66,6 +76,46 @@ export const DeviceBar = () => {
       </div>
 
       {active && <p className="px-1 text-xs text-subtle">{status ?? 'checking…'}</p>}
+
+      <button
+        type="button"
+        onClick={find}
+        disabled={searching}
+        className="min-h-11 rounded-lg border border-line bg-surface-raised px-3 text-sm font-semibold text-fg active:bg-line disabled:opacity-60"
+      >
+        {searching ? 'Looking for Rokus…' : 'Find Rokus'}
+      </button>
+
+      {found?.length === 0 && (
+        <p className="px-1 text-xs text-muted">No Rokus found. Check that you’re on the same Wi-Fi as the TV.</p>
+      )}
+
+      {found && found.length > 0 && (
+        <ul aria-label="Rokus found" className="divide-y divide-line rounded-lg border border-line">
+          {found.map(roku => (
+            <li key={roku.ip} className="flex min-h-12 items-center gap-3 px-3 py-1.5">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm text-fg">{roku.name}</p>
+                <p className="truncate text-xs text-subtle">
+                  {roku.model} · {roku.ip}
+                </p>
+              </div>
+              {devices.some(d => d.ip === roku.ip) ? (
+                <span className="px-3 text-xs text-muted">Added</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => addDevice(roku.name, roku.ip)}
+                  aria-label={`Add ${roku.name}`}
+                  className="min-h-11 px-3 text-sm font-semibold text-link"
+                >
+                  Add
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="flex items-center gap-2">
         <input

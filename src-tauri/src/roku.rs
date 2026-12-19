@@ -4,7 +4,7 @@ use serde::Serialize;
 
 // Roku External Control Protocol (ECP) lives on HTTP port 8060. All control is a POST to a path;
 // device/app info are GETs that return XML. No auth — same-LAN reachability is the only requirement.
-const ECP_PORT: u16 = 8060;
+pub const ECP_PORT: u16 = 8060;
 const TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Debug, thiserror::Error)]

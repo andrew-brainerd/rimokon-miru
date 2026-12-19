@@ -1,6 +1,7 @@
 use std::error::Error;
 use std::time::Duration;
 
+use crate::discovery::{self, FoundRoku};
 use crate::roku::{self, DeviceInfo, MediaPlayer, RokuApp};
 
 // reqwest's Display gives only a generic label ("error decoding response body") and drops the cause,
@@ -97,6 +98,11 @@ pub async fn roku_keypress(ip: String, key: String) -> Result<(), String> {
 #[tauri::command]
 pub async fn roku_type(ip: String, text: String) -> Result<(), String> {
     roku::type_text(&ip, &text).await.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn roku_discover() -> Result<Vec<FoundRoku>, String> {
+    discovery::discover().await
 }
 
 #[tauri::command]

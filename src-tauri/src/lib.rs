@@ -1,4 +1,5 @@
 mod commands;
+mod discovery;
 #[cfg(target_os = "macos")]
 mod mac;
 #[cfg(target_os = "macos")]
@@ -6,8 +7,8 @@ mod popover;
 mod roku;
 
 use commands::{
-    ping, roku_app_icon, roku_apps, roku_device_info, roku_install, roku_keypress, roku_launch,
-    roku_media_player, roku_type, watch_api,
+    ping, roku_app_icon, roku_apps, roku_device_info, roku_discover, roku_install, roku_keypress,
+    roku_launch, roku_media_player, roku_type, watch_api,
 };
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -46,6 +47,7 @@ pub fn run() {
             roku_keypress,
             roku_type,
             roku_device_info,
+            roku_discover,
             roku_apps,
             roku_app_icon,
             roku_media_player,

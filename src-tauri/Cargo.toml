@@ -1,6 +1,6 @@
 [package]
 name = "rimokon-miru"
-version = "0.39.0"
+version = "0.40.0"
 description = "Rimokon Miru — /watch tracker + Roku remote"
 authors = ["Andrew Brainerd"]
 edition = "2021"
@@ -22,7 +22,13 @@ thiserror = "2"
 roxmltree = "0.20"
 urlencoding = "2"
 base64 = "0.22"
+if-addrs = "0.13"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+tokio = { version = "1", features = ["net", "time"] }
 tauri-plugin-haptics = "2.3.2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
 
 [profile.release]
 codegen-units = 1

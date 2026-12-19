@@ -16,6 +16,12 @@ export interface RokuDeviceInfo {
   power_on: boolean;
 }
 
+export interface FoundRoku {
+  ip: string;
+  name: string;
+  model: string;
+}
+
 export interface RokuApp {
   id: string;
   name: string;
@@ -45,6 +51,9 @@ export const rokuKeypress = (ip: string, key: string): Promise<void> => call('ro
 export const rokuType = (ip: string, text: string): Promise<void> => call('roku_type', { ip, text });
 
 export const rokuDeviceInfo = (ip: string): Promise<RokuDeviceInfo> => call('roku_device_info', { ip });
+
+// Scans the local network; takes a few seconds.
+export const rokuDiscover = (): Promise<FoundRoku[]> => call('roku_discover');
 
 export const rokuApps = (ip: string): Promise<RokuApp[]> => call('roku_apps', { ip });
 
