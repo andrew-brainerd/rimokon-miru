@@ -7,6 +7,7 @@ import { useServicesStore } from '@/stores/servicesStore';
 import { usePrefsStore } from '@/stores/prefsStore';
 import { useCastTitleStore } from '@/stores/castTitleStore';
 import { useNavStore } from '@/stores/navStore';
+import { useOverlay } from '@/hooks/useOverlay';
 import { rokuKeypress, rokuLaunch } from '@/api/ipc';
 import { markWatchItemCast, updateWatchItem } from '@/api/watchApi';
 import { setStatus } from '@/stores/watchActions';
@@ -42,6 +43,8 @@ export const CastConfirmModal = () => {
     setChosen(undefined);
     setRepick(false);
   }, [pending?.id]);
+
+  useOverlay(!!pending, clear);
 
   if (!pending) return null;
 

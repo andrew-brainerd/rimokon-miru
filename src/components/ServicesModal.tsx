@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { updateWatchSettings } from '@/api/watchApi';
 import { useServicesStore } from '@/stores/servicesStore';
 import { usePrefsStore } from '@/stores/prefsStore';
+import { useOverlay } from '@/hooks/useOverlay';
 
 interface ServicesModalProps {
   open: boolean;
@@ -23,6 +24,8 @@ export const ServicesModal = ({ open, current, onClose, onSaved }: ServicesModal
     setSelected(new Set(current));
     loadCatalog();
   }, [open, current, loadCatalog]);
+
+  useOverlay(open, onClose);
 
   if (!open) return null;
 

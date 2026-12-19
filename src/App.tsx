@@ -6,6 +6,8 @@ import { useDeviceStore } from '@/stores/deviceStore';
 import { useBackgroundStore } from '@/stores/backgroundStore';
 import { useNavStore, type TabId } from '@/stores/navStore';
 import { useOrientation } from '@/hooks/useOrientation';
+import { useCoverFlow } from '@/hooks/useCoverFlow';
+import { useKeyboardRemote } from '@/hooks/useKeyboardRemote';
 import { useWideLayout } from '@/hooks/useWideLayout';
 import { isMobile } from '@/utils/platform';
 import { Login } from '@/components/Login';
@@ -83,6 +85,11 @@ export const App = () => {
   const hasWatchCovers = !!watchItems?.some(i => i.status === 'watching' || i.status === 'watchlist');
   const hasFavorites = !!watchItems?.some(i => i.favorite);
   const coverTab = (tab === 'watch' && hasWatchCovers) || (tab === 'favorites' && hasFavorites);
+  const coverFlow = useCoverFlow();
+  const activeIp = useDeviceStore(s => s.devices.find(d => d.id === s.activeId)?.ip);
+  // Only while the on-screen remote is showing, so it's clear where the keys go
+  const keyboardRemote = !isMobile && !!user && (wide || tab === 'remote');
+  useKeyboardRemote({ ip: keyboardRemote ? activeIp : undefined, dpad: !(coverFlow && coverTab) });
   const immersive = isMobile && orientation === 'landscape' && coverTab;
 
   if (!ready) {

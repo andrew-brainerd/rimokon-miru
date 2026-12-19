@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useOverlay } from '@/hooks/useOverlay';
 import { useCastStore } from '@/stores/castStore';
 import { useTrailerStore } from '@/stores/trailerStore';
 import { removeItem, setStatus, toggleFavorite } from '@/stores/watchActions';
@@ -41,11 +41,7 @@ export const DetailSheet = ({ item, services, onClose }: DetailSheetProps) => {
   const options = myServiceOptions(item, services);
   const leaving = serviceLeavingDates(item, services);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useOverlay(true, onClose);
 
   const remove = () => {
     onClose();

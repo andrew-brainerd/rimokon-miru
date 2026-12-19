@@ -1,8 +1,10 @@
+import { useOverlay } from '@/hooks/useOverlay';
 import { useTrailerStore } from '@/stores/trailerStore';
 
 // In-app YouTube embed for a title's trailer. CSP is disabled in tauri.conf, so the iframe loads.
 export const TrailerModal = () => {
   const { trailer, close } = useTrailerStore();
+  useOverlay(!!trailer, close);
   if (!trailer) return null;
 
   const src = `https://www.youtube.com/embed/${trailer.key}?autoplay=1&playsinline=1&rel=0`;

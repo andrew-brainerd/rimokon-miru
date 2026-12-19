@@ -5,6 +5,7 @@ import { usePrefsStore } from '@/stores/prefsStore';
 import { MAX_BLUR, useBackgroundStore } from '@/stores/backgroundStore';
 import { getYoutubeConnection, syncYoutubeWatchlist } from '@/api/watchApi';
 import { fileToDownscaledDataUrl } from '@/utils/image';
+import { useOverlay } from '@/hooks/useOverlay';
 import { DeviceBar } from '@/components/DeviceBar';
 
 interface SettingsModalProps {
@@ -84,6 +85,8 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
       setYtSyncing(false);
     }
   };
+
+  useOverlay(open, onClose);
 
   if (!open) return null;
 

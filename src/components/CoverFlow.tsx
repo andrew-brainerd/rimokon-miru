@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { hasOverlay } from '@/hooks/useOverlay';
+import { isActivatable, isTypingTarget } from '@/utils/remoteKeys';
 import { useTrailerStore } from '@/stores/trailerStore';
 import type { WatchListItem } from '@/types/watch';
 
@@ -68,9 +70,10 @@ export const CoverFlow = ({ items, onCast }: CoverFlowProps) => {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (hasOverlay() || isTypingTarget(document.activeElement)) return;
       if (e.key === 'ArrowLeft') setPos(p => clamp(Math.round(p) - 1));
       else if (e.key === 'ArrowRight') setPos(p => clamp(Math.round(p) + 1));
-      else if (e.key === 'Enter' && centerItem) onCast(centerItem);
+      else if (e.key === 'Enter' && centerItem && !isActivatable(document.activeElement)) onCast(centerItem);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
