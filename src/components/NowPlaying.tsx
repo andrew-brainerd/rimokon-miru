@@ -24,11 +24,14 @@ const useNowPlaying = (ip: string): RokuMediaPlayer | null => {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const poll = async () => {
-      try {
-        const snapshot = await rokuMediaPlayer(ip);
-        if (active) setMedia(snapshot);
-      } catch {
-        if (active) setMedia(null);
+      // A closed Mac window keeps running, so skip the TV request while nothing is on screen.
+      if (!document.hidden) {
+        try {
+          const snapshot = await rokuMediaPlayer(ip);
+          if (active) setMedia(snapshot);
+        } catch {
+          if (active) setMedia(null);
+        }
       }
       if (active) timer = setTimeout(poll, POLL_MS);
     };

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { useWatchStore } from '@/stores/watchStore';
 import { useServicesStore } from '@/stores/servicesStore';
 import { useDeviceStore } from '@/stores/deviceStore';
 import { useBackgroundStore } from '@/stores/backgroundStore';
 import { useNavStore, type TabId } from '@/stores/navStore';
+import { useMenuActions } from '@/hooks/useMenuActions';
 import { useOrientation } from '@/hooks/useOrientation';
 import { useCoverFlow } from '@/hooks/useCoverFlow';
 import { useKeyboardRemote } from '@/hooks/useKeyboardRemote';
@@ -48,6 +49,8 @@ export const App = () => {
   const setTab = useNavStore(s => s.setTab);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const lastFocusSyncRef = useRef(0);
+  const openSettings = useCallback(() => setSettingsOpen(true), []);
+  useMenuActions(openSettings);
 
   useEffect(() => {
     if (user) {

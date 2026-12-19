@@ -1,4 +1,6 @@
 mod commands;
+#[cfg(target_os = "macos")]
+mod mac;
 mod roku;
 
 use commands::{
@@ -8,8 +10,23 @@ use commands::{
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_haptics::init())
+    let builder = tauri::Builder::default().plugin(tauri_plugin_haptics::init());
+
+    // Visibility is left out: quitting with the window closed must not relaunch to a hidden window.
+    #[cfg(desktop)]
+    let builder = {
+        use tauri_plugin_window_state::{Builder, StateFlags};
+        let flags = StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED | StateFlags::FULLSCREEN;
+        builder.plugin(Builder::new().with_state_flags(flags).build())
+    };
+
+    #[cfg(target_os = "macos")]
+    let builder = builder
+        .menu(mac::menu)
+        .on_menu_event(mac::on_menu_event)
+        .on_window_event(mac::on_window_event);
+
+    builder
         .invoke_handler(tauri::generate_handler![
             ping,
             roku_launch,
@@ -22,6 +39,12 @@ pub fn run() {
             roku_media_player,
             watch_api
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|_app, _event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = _event {
+                mac::show_main(_app);
+            }
+        });
 }
