@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { StreamingOption, WatchListItem } from '../types/watch';
-import { accessNote, castableServices, ownsAddon, pickRokuDeepLink, requiresRental } from './roku';
+import { accessNote, castableServices, ownsAddon, pickRokuDeepLink, playOptions, requiresRental, selectedOption } from './roku';
 
 const withOptions = (options: StreamingOption[]): WatchListItem => ({
   id: 'x',
@@ -173,5 +173,55 @@ describe('imported YouTube videos', () => {
     const roku = pickRokuDeepLink(youtubeItem, []);
     expect(roku?.channelId).toBe('837');
     expect(roku?.mediaType).toBe('video');
+  });
+});
+
+describe('playOptions', () => {
+  const option = (id: string, type = 'subscription', addon?: { id: string; name: string }) => ({
+    service: { id, name: id },
+    type,
+    addon,
+    link: '',
+    roku: { app: id, channelId: '1', contentId: '1', mediaType: 'series' }
+  });
+  const title = (options: ReturnType<typeof option>[]): WatchListItem => ({
+    id: 't',
+    showType: 'series',
+    status: 'watching',
+    media: { id: 't', showType: 'series', title: 'T', streamingOptions: options }
+  });
+  const ids = (options: { service: { id: string } }[]) => options.map(o => o.service.id);
+  const catalog = [{ id: 'starz', name: 'Starz' }];
+  const addon = option('prime', 'addon', { id: 'starzus', name: 'Starz' });
+
+  it("lists the user's services first", () => {
+    expect(ids(playOptions(title([option('netflix'), option('hulu')]), ['hulu'], true, catalog))).toEqual([
+      'hulu',
+      'netflix'
+    ]);
+  });
+
+  it('lists an included service before a purchase on another of theirs', () => {
+    const item = title([option('apple', 'buy'), option('hulu')]);
+    const options = playOptions(item, ['apple', 'hulu'], true, catalog);
+    expect(ids(options)).toEqual(['hulu', 'apple']);
+    expect(selectedOption(options)?.service.id).toBe('hulu');
+  });
+
+  it('hides an add-on the user already subscribes to, only when asked', () => {
+    const item = title([addon, option('starz')]);
+    expect(ids(playOptions(item, ['starz'], true, catalog))).toEqual(['starz']);
+    expect(ids(playOptions(item, ['starz'], false, catalog))).toEqual(['starz', 'prime']);
+  });
+
+  it('keeps the add-on when it is the only way to play', () => {
+    expect(ids(playOptions(title([addon]), ['starz'], true, catalog))).toEqual(['prime']);
+  });
+
+  it('selects the saved service, else the first', () => {
+    const options = playOptions(title([option('netflix'), option('hulu')]), ['hulu'], true, catalog);
+    expect(selectedOption(options, 'netflix')?.service.id).toBe('netflix');
+    expect(selectedOption(options, 'gone')?.service.id).toBe('hulu');
+    expect(selectedOption([], 'hulu')).toBeUndefined();
   });
 });

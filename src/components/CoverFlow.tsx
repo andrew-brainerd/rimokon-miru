@@ -6,7 +6,7 @@ import type { WatchListItem } from '@/types/watch';
 
 interface CoverFlowProps {
   items: WatchListItem[];
-  onCast: (item: WatchListItem) => void;
+  onSelect: (item: WatchListItem) => void;
 }
 
 const POSTER_RATIO = 2 / 3; // width / height of a movie poster
@@ -28,7 +28,7 @@ const REFLECTION: CSSProperties = {
   WebkitBoxReflect: 'below 3px linear-gradient(transparent, transparent 52%, rgba(255, 255, 255, 0.22))'
 };
 
-export const CoverFlow = ({ items, onCast }: CoverFlowProps) => {
+export const CoverFlow = ({ items, onSelect }: CoverFlowProps) => {
   const openTrailer = useTrailerStore(s => s.open);
   const [pos, setPos] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -73,14 +73,14 @@ export const CoverFlow = ({ items, onCast }: CoverFlowProps) => {
       if (hasOverlay() || isTypingTarget(document.activeElement)) return;
       if (e.key === 'ArrowLeft') setPos(p => clamp(Math.round(p) - 1));
       else if (e.key === 'ArrowRight') setPos(p => clamp(Math.round(p) + 1));
-      else if (e.key === 'Enter' && centerItem && !isActivatable(document.activeElement)) onCast(centerItem);
+      else if (e.key === 'Enter' && centerItem && !isActivatable(document.activeElement)) onSelect(centerItem);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [centerItem, onCast, max]);
+  }, [centerItem, onSelect, max]);
 
   const onPointerDown = (e: ReactPointerEvent) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
+    suppressClick.current = false;
     drag.current = { startX: e.clientX, startPos: pos, moved: 0 };
     setDragging(true);
   };
@@ -90,6 +90,10 @@ export const CoverFlow = ({ items, onCast }: CoverFlowProps) => {
     if (!d) return;
     const dx = e.clientX - d.startX;
     d.moved = Math.max(d.moved, Math.abs(dx));
+    // Capturing on press would send a plain click to the stage instead of the cover
+    if (d.moved > TAP_THRESHOLD && !e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
     setPos(clamp(d.startPos - dx / DRAG_STEP));
   };
 
@@ -108,7 +112,7 @@ export const CoverFlow = ({ items, onCast }: CoverFlowProps) => {
       return;
     }
     if (n === centerIndex) {
-      onCast(item);
+      onSelect(item);
     } else {
       setPos(n);
     }

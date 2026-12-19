@@ -5,7 +5,7 @@ import { errorFeedback, successFeedback } from '@/utils/haptics';
 import { WATCH_STATUS_LABELS } from '@/utils/watch';
 import type { SeriesProgress, WatchListItem, WatchStatus } from '@/types/watch';
 
-// Title mutations shared by the detail sheet and the cast modal: optimistic, rolled back on failure,
+// Title mutations used by the detail sheet: optimistic, rolled back on failure,
 // and status changes and removals offer Undo (watch spec W-E4).
 
 const titleOf = (item: WatchListItem) => item.media?.title ?? item.id;

@@ -33,7 +33,7 @@ export const EpisodeProgress = ({ item }: EpisodeProgressProps) => {
           <button
             type="button"
             onClick={() => setProgress(item, next)}
-            className="min-h-11 rounded-lg bg-accent px-3 text-sm font-semibold text-on-accent active:bg-accent-hover"
+            className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-fg active:bg-line"
           >
             ✓ Watched S{next.season} · E{next.episode}
           </button>
@@ -42,7 +42,7 @@ export const EpisodeProgress = ({ item }: EpisodeProgressProps) => {
             <button
               type="button"
               onClick={() => setStatus(item, 'completed')}
-              className="min-h-11 rounded-lg bg-accent px-3 text-sm font-semibold text-on-accent active:bg-accent-hover"
+              className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-fg active:bg-line"
             >
               Finished the series? Mark completed
             </button>

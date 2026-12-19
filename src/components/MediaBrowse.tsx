@@ -1,5 +1,5 @@
 import { useDeviceStore } from '@/stores/deviceStore';
-import { useCastStore } from '@/stores/castStore';
+import { useDetailStore } from '@/stores/detailStore';
 import { useCoverFlow } from '@/hooks/useCoverFlow';
 import { useWatchStore } from '@/stores/watchStore';
 import { CoverFlow } from '@/components/CoverFlow';
@@ -13,33 +13,31 @@ interface MediaBrowseProps {
   emptyText: string;
 }
 
-// Shared cover browser: a poster grid or Cover Flow (phones rotate, desktop has a toggle); tapping a title opens the
-// cast-confirm modal. Used by the Watch and Favorites tabs.
+// Shared cover browser: a poster grid or Cover Flow (phones rotate, desktop has a toggle); tapping a title opens its
+// detail sheet. Used by the Watch and Favorites tabs.
 export const MediaBrowse = ({ items, emptyText }: MediaBrowseProps) => {
   const { devices, activeId } = useDeviceStore();
   const active = devices.find(d => d.id === activeId);
   const coverFlow = useCoverFlow();
-  const requestCast = useCastStore(s => s.request);
+  const openDetail = useDetailStore(s => s.open);
   // `?? []` stays outside the selector (a fresh [] per render loops useSyncExternalStore)
   const services = useWatchStore(s => s.data?.settings.services) ?? [];
 
-  // Selecting a title always opens the confirm modal; it validates device + deep link and explains when
-  // a cast isn't possible, rather than silently doing nothing here.
-  const cast = (item: WatchListItem) => requestCast(item);
+  const open = (item: WatchListItem) => openDetail(item.id);
 
   if (items.length === 0) {
     return <p className="text-sm text-subtle">{emptyText}</p>;
   }
 
   if (coverFlow && isMobile) {
-    return <CoverFlow items={items} onCast={cast} />;
+    return <CoverFlow items={items} onSelect={open} />;
   }
 
   const hint = (
     <p className="text-xs text-subtle">
       {active
-        ? `${isMobile ? 'Tap' : 'Click'} a poster to cast to ${active.name}`
-        : 'Select a device in the Remote tab to cast'}
+        ? `${isMobile ? 'Tap' : 'Click'} a poster to play it on ${active.name}`
+        : 'Add or pick a Roku in Settings to play titles'}
     </p>
   );
 
@@ -51,7 +49,7 @@ export const MediaBrowse = ({ items, emptyText }: MediaBrowseProps) => {
           <ViewToggle />
         </div>
         <div className="min-h-0 flex-1">
-          <CoverFlow items={items} onCast={cast} />
+          <CoverFlow items={items} onSelect={open} />
         </div>
       </div>
     );
@@ -79,8 +77,8 @@ export const MediaBrowse = ({ items, emptyText }: MediaBrowseProps) => {
             key={item.id}
             item={item}
             services={services}
-            onSelect={() => cast(item)}
-            label={item.media?.title ? `Cast ${item.media.title}` : undefined}
+            onSelect={() => open(item)}
+            label={item.media?.title ? `Open ${item.media.title}` : undefined}
           />
         ))}
       </div>

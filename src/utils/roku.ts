@@ -49,14 +49,6 @@ export const requiresRental = (item: WatchListItem): boolean => {
   return options.length > 0 && options.every(option => option.type === 'rent' || option.type === 'buy');
 };
 
-// Compact badge for the service picker (add-on name / Buy / Rent), or null when included.
-export const accessLabel = (option: { type: string; addon?: { name: string } }): string | null => {
-  if (option.type === 'addon') return option.addon?.name ?? 'Add-on';
-  if (option.type === 'buy') return 'Buy';
-  if (option.type === 'rent') return 'Rent';
-  return null;
-};
-
 // True when the required add-on is a service the user already subscribes to directly. MOTN add-on ids
 // are country-suffixed (e.g. "crunchyrollus") so they don't equal the standalone service id
 // ("crunchyroll") — match on the add-on's name against the names of the user's subscribed services.
@@ -70,6 +62,29 @@ export const ownsAddon = (
   const addonName = addon.name.trim().toLowerCase();
   return subscribedIds.some(id => catalog.find(s => s.id === id)?.name.trim().toLowerCase() === addonName);
 };
+
+// The services to offer for a title: included on the user's own services, then the rest of the user's, then
+// others, cheapest access first, so the default never costs extra when an included one exists. With `hideOwned`, drops an add-on route when the
+// user already subscribes to that add-on directly, but never every route, so the title stays castable.
+export const playOptions = (
+  item: WatchListItem,
+  services: string[],
+  hideOwned: boolean,
+  catalog: StreamingServiceRef[]
+): CastOption[] => {
+  const all = castableServices(item);
+  const filtered = hideOwned
+    ? all.filter(option => !(option.type === 'addon' && ownsAddon(option.addon, services, catalog)))
+    : all;
+  const options = filtered.length > 0 ? filtered : all;
+  const included = (option: CastOption) => accessRank(option.type) <= accessRank('subscription');
+  const group = (option: CastOption) => (!services.includes(option.service.id) ? 2 : included(option) ? 0 : 1);
+  return [...options].sort((a, b) => group(a) - group(b) || accessRank(a.type) - accessRank(b.type));
+};
+
+// The saved service, else the first one offered
+export const selectedOption = (options: CastOption[], preferredServiceId?: string): CastOption | undefined =>
+  options.find(option => option.service.id === preferredServiceId) ?? options[0];
 
 // Pick the Roku deep link to cast: the user's saved preferred service wins, then a subscribed service,
 // then any deep link.

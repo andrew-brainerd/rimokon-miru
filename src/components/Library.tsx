@@ -1,5 +1,4 @@
-import { useCallback, useState } from 'react';
-import { DetailSheet } from '@/components/DetailSheet';
+import { useDetailStore } from '@/stores/detailStore';
 import { formatLeavingDate, leavingDate, progressLabel, WATCH_STATUS_LABELS, WATCH_STATUS_ORDER } from '@/utils/watch';
 import type { WatchListItem } from '@/types/watch';
 
@@ -17,9 +16,7 @@ const subtitle = (item: WatchListItem) =>
 
 // Grouped by status; tapping a row opens its detail sheet (rimokon-miru spec UI-3)
 export const Library = ({ items, services }: LibraryProps) => {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const close = useCallback(() => setOpenId(null), []);
-  const openItem = openId ? items.find(item => item.id === openId) : undefined;
+  const open = useDetailStore(s => s.open);
 
   if (items.length === 0) {
     return <p className="text-sm text-subtle">Your watchlist is empty — search above to add something.</p>;
@@ -45,7 +42,7 @@ export const Library = ({ items, services }: LibraryProps) => {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setOpenId(item.id)}
+                  onClick={() => open(item.id)}
                   className="flex items-center gap-3 rounded-lg border border-line bg-surface p-2 text-left active:bg-surface-raised"
                 >
                   {item.media?.poster ? (
@@ -83,8 +80,6 @@ export const Library = ({ items, services }: LibraryProps) => {
           </div>
         </section>
       ))}
-
-      {openItem && <DetailSheet item={openItem} services={services} onClose={close} />}
     </div>
   );
 };

@@ -24,7 +24,7 @@ import { ShortcutsView } from '@/components/ShortcutsView';
 import { PowerButton } from '@/components/Remote';
 import { RemoteTab } from '@/components/RemoteTab';
 import { DeviceSwitcher } from '@/components/DeviceSwitcher';
-import { CastConfirmModal } from '@/components/CastConfirmModal';
+import { DetailSheet } from '@/components/DetailSheet';
 import { TrailerModal } from '@/components/TrailerModal';
 import { SettingsModal } from '@/components/SettingsModal';
 import { Background } from '@/components/Background';
@@ -198,7 +198,7 @@ export const App = () => {
 
         {bottomTabs && <BottomTabBar tabs={TABS} active={tab} onSelect={setTab} />}
 
-        <CastConfirmModal />
+        <DetailSheet />
         <UndoToast aboveTabs={bottomTabs} />
         <TrailerModal />
         <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
