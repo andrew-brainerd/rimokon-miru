@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useDeviceStore } from '@/stores/deviceStore';
+import { useDeviceStore, type SavedDevice } from '@/stores/deviceStore';
 import { rokuDeviceInfo, rokuDiscover, type FoundRoku } from '@/api/ipc';
 
 export const DeviceBar = () => {
@@ -9,9 +9,11 @@ export const DeviceBar = () => {
   const [status, setStatus] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [found, setFound] = useState<FoundRoku[] | null>(null);
+  const [missing, setMissing] = useState<SavedDevice[]>([]);
 
   const active = devices.find(d => d.id === activeId);
   const activeIp = active?.ip;
+  const stale = missing.filter(d => devices.some(saved => saved.id === d.id));
 
   useEffect(() => {
     if (!activeIp) {
@@ -35,8 +37,24 @@ export const DeviceBar = () => {
   const find = async () => {
     setSearching(true);
     setFound(null);
+    setMissing([]);
     // A failed search (no network) reads the same as an empty one: nothing found, check the Wi-Fi
-    setFound(await rokuDiscover().catch(() => []));
+    const rokus = await rokuDiscover().catch(() => []);
+    setFound(rokus);
+    // Finding nothing usually means the wrong network, so saved devices are only questioned when
+    // others answered, and only after a second, slower try.
+    if (rokus.length > 0) {
+      const unseen = devices.filter(d => !rokus.some(roku => roku.ip === d.ip));
+      const answered = await Promise.all(
+        unseen.map(d =>
+          rokuDeviceInfo(d.ip).then(
+            () => true,
+            () => false
+          )
+        )
+      );
+      setMissing(unseen.filter((_, i) => !answered[i]));
+    }
     setSearching(false);
   };
 
@@ -83,15 +101,15 @@ export const DeviceBar = () => {
         disabled={searching}
         className="min-h-11 rounded-lg border border-line bg-surface-raised px-3 text-sm font-semibold text-fg active:bg-line disabled:opacity-60"
       >
-        {searching ? 'Looking for Rokus…' : 'Find Rokus'}
+        {searching ? 'Looking for Roku devices…' : 'Find Roku Devices'}
       </button>
 
       {found?.length === 0 && (
-        <p className="px-1 text-xs text-muted">No Rokus found. Check that you’re on the same Wi-Fi as the TV.</p>
+        <p className="px-1 text-xs text-muted">No Roku devices found. Check that you’re on the same Wi-Fi as the TV.</p>
       )}
 
       {found && found.length > 0 && (
-        <ul aria-label="Rokus found" className="divide-y divide-line rounded-lg border border-line">
+        <ul aria-label="Roku devices found" className="divide-y divide-line rounded-lg border border-line">
           {found.map(roku => (
             <li key={roku.ip} className="flex min-h-12 items-center gap-3 px-3 py-1.5">
               <div className="min-w-0 flex-1">
@@ -115,6 +133,32 @@ export const DeviceBar = () => {
             </li>
           ))}
         </ul>
+      )}
+
+      {stale.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="px-1 text-xs text-muted">
+            Saved, but not found on this network. Remove any you no longer use; one that’s unplugged won’t show up either.
+          </p>
+          <ul aria-label="Saved devices not found" className="divide-y divide-line rounded-lg border border-line">
+            {stale.map(d => (
+              <li key={d.id} className="flex min-h-12 items-center gap-3 px-3 py-1.5">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm text-fg">{d.name}</p>
+                  <p className="truncate text-xs text-subtle">{d.ip}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeDevice(d.id)}
+                  aria-label={`Remove ${d.name}`}
+                  className="min-h-11 px-3 text-sm font-semibold text-danger"
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <div className="flex items-center gap-2">
