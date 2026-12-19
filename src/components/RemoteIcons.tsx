@@ -71,13 +71,6 @@ export const RightIcon = (p: IconProps) => (
   </Stroke>
 );
 
-export const SelectIcon = (p: IconProps) => (
-  <svg viewBox="0 0 24 24" fill="none" {...p}>
-    <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="2" />
-    <circle cx="12" cy="12" r="3.5" fill="currentColor" />
-  </svg>
-);
-
 export const RewindIcon = (p: IconProps) => (
   <Fill {...p}>
     <path d="M11 6 5 12l6 6z" />

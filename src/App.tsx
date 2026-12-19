@@ -20,6 +20,7 @@ import { WatchView } from '@/components/WatchView';
 import { FavoritesView } from '@/components/FavoritesView';
 import { LibraryView } from '@/components/LibraryView';
 import { ShortcutsView } from '@/components/ShortcutsView';
+import { PowerButton } from '@/components/Remote';
 import { RemoteTab } from '@/components/RemoteTab';
 import { DeviceSwitcher } from '@/components/DeviceSwitcher';
 import { CastConfirmModal } from '@/components/CastConfirmModal';
@@ -126,7 +127,10 @@ export const App = () => {
       >
         {!immersive && (
           <header className="flex items-center justify-between px-4 pb-2 pt-3">
-            <DeviceSwitcher onManage={() => setSettingsOpen(true)} />
+            <div className="flex min-w-0 items-center gap-1">
+              <DeviceSwitcher onManage={() => setSettingsOpen(true)} />
+              {activeIp && (wide || tab === 'remote') && <PowerButton ip={activeIp} />}
+            </div>
             <div className="flex items-center gap-3">
               <button
                 type="button"

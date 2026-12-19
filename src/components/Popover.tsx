@@ -3,7 +3,7 @@ import { popoverDismiss, popoverOpenMain, popoverResize } from '@/api/ipc';
 import { DeviceSwitcher } from '@/components/DeviceSwitcher';
 import { NowPlaying } from '@/components/NowPlaying';
 import { PinnedShortcuts } from '@/components/PinnedShortcuts';
-import { Remote } from '@/components/Remote';
+import { PowerButton, Remote } from '@/components/Remote';
 import { useKeyboardRemote } from '@/hooks/useKeyboardRemote';
 import { useStoreSync } from '@/hooks/useStoreSync';
 import { useDeviceStore } from '@/stores/deviceStore';
@@ -44,7 +44,10 @@ export const Popover = () => {
     <div className="no-scrollbar h-full overflow-y-auto">
       <div ref={contentRef} className="flex flex-col gap-3 p-3">
         <div className="flex items-center justify-between gap-2">
-          <DeviceSwitcher onManage={() => popoverOpenMain(true).catch(() => {})} />
+          <div className="flex min-w-0 items-center gap-1">
+            <DeviceSwitcher onManage={() => popoverOpenMain(true).catch(() => {})} />
+            {active && <PowerButton ip={active.ip} />}
+          </div>
           <button
             type="button"
             onClick={() => popoverOpenMain(false).catch(() => {})}

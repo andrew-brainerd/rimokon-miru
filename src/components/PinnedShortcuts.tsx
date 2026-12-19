@@ -11,7 +11,7 @@ interface PinnedButtonProps {
   onLaunch: () => void;
 }
 
-// A pinned launcher styled to match the remote's control buttons: the app icon inside an outlined tile
+// A pinned launcher styled to match the remote's control buttons: the app icon inside the same tile
 // (falls back to the app name when the TV has no icon for it).
 const PinnedButton = ({ app, ip, onLaunch }: PinnedButtonProps) => {
   // A custom brand glyph (Steam / Apple TV / Nintendo Switch) overrides the TV artwork when it matches.
@@ -33,9 +33,7 @@ const PinnedButton = ({ app, ip, onLaunch }: PinnedButtonProps) => {
       onClick={onLaunch}
       aria-label={`Launch ${app.name}`}
       title={app.name}
-      // Same size as the control keys, but filled (they're outline-only) so shortcuts read as distinct
-      // and app logos have a background for contrast.
-      className={`${remoteButtonClass} bg-surface-raised`}
+      className={remoteButtonClass}
     >
       {CustomIcon ? (
         <CustomIcon className="h-7 w-7" />
