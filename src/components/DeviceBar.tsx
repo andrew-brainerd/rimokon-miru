@@ -1,12 +1,46 @@
 import { useEffect, useState } from 'react';
 import { useDeviceStore, type SavedDevice } from '@/stores/deviceStore';
 import { rokuDeviceInfo, rokuDiscover, type FoundRoku } from '@/api/ipc';
+import { SettingsGroup, SettingsRow } from '@/components/SettingsList';
+
+const CheckIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    className="h-5 w-5 shrink-0 text-link"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2.5}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+);
+
+interface RemoveButtonProps {
+  name: string;
+  onClick: () => void;
+}
+
+const RemoveButton = ({ name, onClick }: RemoveButtonProps) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={`Remove ${name}`}
+    className="-mr-2 min-h-11 shrink-0 px-2 text-base text-danger"
+  >
+    Remove
+  </button>
+);
 
 export const DeviceBar = () => {
   const { devices, activeId, addDevice, removeDevice, setActive } = useDeviceStore();
   const [name, setName] = useState('');
   const [ip, setIp] = useState('');
   const [status, setStatus] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [manual, setManual] = useState(false);
   const [searching, setSearching] = useState(false);
   const [found, setFound] = useState<FoundRoku[] | null>(null);
   const [missing, setMissing] = useState<SavedDevice[]>([]);
@@ -21,13 +55,13 @@ export const DeviceBar = () => {
       return;
     }
     let cancelled = false;
-    setStatus('checking…');
+    setStatus('Checking…');
     rokuDeviceInfo(activeIp)
       .then(info => {
-        if (!cancelled) setStatus(`${info.name} · ${info.model} · ${info.power_on ? 'on' : 'standby'}`);
+        if (!cancelled) setStatus(`${info.model} · ${info.power_on ? 'On' : 'Standby'}`);
       })
       .catch(() => {
-        if (!cancelled) setStatus('unreachable');
+        if (!cancelled) setStatus('Unreachable');
       });
     return () => {
       cancelled = true;
@@ -64,126 +98,126 @@ export const DeviceBar = () => {
     addDevice(name.trim() || trimmedIp, trimmedIp);
     setName('');
     setIp('');
+    setManual(false);
   };
 
+  const unsaved = found?.filter(roku => !devices.some(d => d.ip === roku.ip)) ?? [];
+
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-3">
-      <div className="flex items-center gap-2">
-        <select
-          value={activeId ?? ''}
-          onChange={e => setActive(e.target.value)}
-          className="min-w-0 flex-1 rounded-lg border border-line bg-surface-raised px-2 py-2 text-sm text-fg"
-        >
-          {devices.length === 0 && <option value="">No devices — add one below</option>}
-          {devices.map(d => (
-            <option key={d.id} value={d.id}>
-              {d.name} ({d.ip})
-            </option>
-          ))}
-        </select>
-        {active && (
-          <button
-            type="button"
-            onClick={() => removeDevice(active.id)}
-            className="rounded-lg border border-line px-2 py-2 text-sm text-muted hover:text-danger"
-            aria-label="Remove device"
-          >
-            ✕
-          </button>
-        )}
-      </div>
-
-      {active && <p className="px-1 text-xs text-subtle">{status ?? 'checking…'}</p>}
-
-      <button
-        type="button"
-        onClick={find}
-        disabled={searching}
-        className="min-h-11 rounded-lg border border-line bg-surface-raised px-3 text-sm font-semibold text-fg active:bg-line disabled:opacity-60"
+    <>
+      <SettingsGroup
+        title="Devices"
+        action={
+          devices.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setEditing(e => !e)}
+              className="-my-3 -mr-2 min-h-11 px-2 text-[15px] text-link"
+            >
+              {editing ? 'Done' : 'Edit'}
+            </button>
+          )
+        }
+        footer={
+          searching
+            ? null
+            : found?.length === 0
+              ? 'No Roku devices found. Check that you’re on the same Wi-Fi as the TV.'
+              : found && unsaved.length === 0
+                ? 'Every Roku on this network is already added.'
+                : null
+        }
       >
-        {searching ? 'Looking for Roku devices…' : 'Find Roku Devices'}
-      </button>
-
-      {found?.length === 0 && (
-        <p className="px-1 text-xs text-muted">No Roku devices found. Check that you’re on the same Wi-Fi as the TV.</p>
-      )}
-
-      {found && found.length > 0 && (
-        <ul aria-label="Roku devices found" className="divide-y divide-line rounded-lg border border-line">
-          {found.map(roku => (
-            <li key={roku.ip} className="flex min-h-12 items-center gap-3 px-3 py-1.5">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm text-fg">{roku.name}</p>
-                <p className="truncate text-xs text-subtle">
-                  {roku.model} · {roku.ip}
-                </p>
-              </div>
-              {devices.some(d => d.ip === roku.ip) ? (
-                <span className="px-3 text-xs text-muted">Added</span>
+        {devices.map(d => (
+          <SettingsRow
+            key={d.id}
+            label={d.name}
+            detail={d.id === activeId ? (status ?? 'Checking…') : d.ip}
+            selected={d.id === activeId}
+            onClick={editing ? undefined : () => setActive(d.id)}
+            trailing={
+              editing ? (
+                <RemoveButton name={d.name} onClick={() => removeDevice(d.id)} />
               ) : (
+                d.id === activeId && <CheckIcon />
+              )
+            }
+          />
+        ))}
+        <SettingsRow
+          label={searching ? 'Looking for Roku devices…' : 'Find Roku Devices'}
+          tone="action"
+          onClick={find}
+          disabled={searching}
+        />
+        <SettingsRow label="Add by IP Address" tone="action" onClick={() => setManual(m => !m)} />
+        {manual && (
+          <form
+            className="flex items-center gap-3 px-4"
+            onSubmit={e => {
+              e.preventDefault();
+              onAdd();
+            }}
+          >
+            <input
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="Name"
+              aria-label="Name"
+              className="min-h-12 w-24 bg-transparent text-base text-fg placeholder:text-subtle"
+            />
+            <input
+              value={ip}
+              onChange={e => setIp(e.target.value)}
+              placeholder="192.168.4.61"
+              aria-label="IP address"
+              inputMode="decimal"
+              className="min-h-12 min-w-0 flex-1 bg-transparent text-base text-fg placeholder:text-subtle"
+            />
+            <button type="submit" disabled={!ip.trim()} className="min-h-11 text-base text-link disabled:opacity-40">
+              Add
+            </button>
+          </form>
+        )}
+      </SettingsGroup>
+
+      {unsaved.length > 0 && (
+        <SettingsGroup title="Found on this network">
+          {unsaved.map(roku => (
+            <SettingsRow
+              key={roku.ip}
+              label={roku.name}
+              detail={`${roku.model} · ${roku.ip}`}
+              trailing={
                 <button
                   type="button"
                   onClick={() => addDevice(roku.name, roku.ip)}
                   aria-label={`Add ${roku.name}`}
-                  className="min-h-11 px-3 text-sm font-semibold text-link"
+                  className="-mr-2 min-h-11 px-2 text-base text-link"
                 >
                   Add
                 </button>
-              )}
-            </li>
+              }
+            />
           ))}
-        </ul>
+        </SettingsGroup>
       )}
 
       {stale.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs text-muted">
-            Saved, but not found on this network. Remove any you no longer use; one that’s unplugged won’t show up either.
-          </p>
-          <ul aria-label="Saved devices not found" className="divide-y divide-line rounded-lg border border-line">
-            {stale.map(d => (
-              <li key={d.id} className="flex min-h-12 items-center gap-3 px-3 py-1.5">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-fg">{d.name}</p>
-                  <p className="truncate text-xs text-subtle">{d.ip}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeDevice(d.id)}
-                  aria-label={`Remove ${d.name}`}
-                  className="min-h-11 px-3 text-sm font-semibold text-danger"
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="flex items-center gap-2">
-        <input
-          value={name}
-          onChange={e => setName(e.target.value)}
-          placeholder="Name"
-          className="w-24 rounded-lg border border-line bg-surface-raised px-2 py-2 text-sm text-fg placeholder:text-subtle"
-        />
-        <input
-          value={ip}
-          onChange={e => setIp(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && onAdd()}
-          placeholder="192.168.4.61"
-          inputMode="decimal"
-          className="min-w-0 flex-1 rounded-lg border border-line bg-surface-raised px-2 py-2 text-sm text-fg placeholder:text-subtle"
-        />
-        <button
-          type="button"
-          onClick={onAdd}
-          className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-on-accent hover:bg-accent-hover"
+        <SettingsGroup
+          title="Saved, but not found"
+          footer="Remove any you no longer use. One that’s unplugged won’t show up either."
         >
-          Add
-        </button>
-      </div>
-    </div>
+          {stale.map(d => (
+            <SettingsRow
+              key={d.id}
+              label={d.name}
+              detail={d.ip}
+              trailing={<RemoveButton name={d.name} onClick={() => removeDevice(d.id)} />}
+            />
+          ))}
+        </SettingsGroup>
+      )}
+    </>
   );
 };

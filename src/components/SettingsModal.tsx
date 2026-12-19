@@ -9,6 +9,7 @@ import { setGlobalHotkey as registerHotkey } from '@/api/ipc';
 import { isMac } from '@/utils/platform';
 import { useOverlay } from '@/hooks/useOverlay';
 import { DeviceBar } from '@/components/DeviceBar';
+import { SettingsGroup, SettingsRow, SettingsToggle } from '@/components/SettingsList';
 
 interface SettingsModalProps {
   open: boolean;
@@ -39,6 +40,12 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
   const apiBase = useConfigStore(s => s.apiBase);
   const setApiBase = useConfigStore(s => s.setApiBase);
   const [serverDraft, setServerDraft] = useState(apiBase);
+
+  const saveServer = () => {
+    setApiBase(serverDraft);
+    // Saving an empty address restores the default, so show what was stored
+    setServerDraft(useConfigStore.getState().apiBase);
+  };
 
   const bgImage = useBackgroundStore(s => s.image);
   const blur = useBackgroundStore(s => s.blur);
@@ -104,209 +111,164 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
 
   if (!open) return null;
 
-  const label = 'text-[11px] uppercase tracking-wide text-subtle';
+  const serverChanged = serverDraft.trim() !== apiBase;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
+      onClick={onClose}
+    >
       <div
-        className="max-h-[92vh] w-full max-w-sm overflow-y-auto rounded-xl border border-line bg-surface p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Settings"
+        className="flex h-[min(94dvh,calc(100dvh-env(safe-area-inset-top)-0.5rem))] w-full flex-col overflow-hidden rounded-t-2xl bg-surface sm:h-auto sm:max-h-[92vh] sm:max-w-md sm:rounded-2xl sm:border sm:border-line"
         onClick={e => e.stopPropagation()}
       >
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-fg">Settings</h3>
+        <header className="relative flex h-14 shrink-0 items-center justify-center">
+          <h2 className="text-[17px] font-semibold text-fg">Settings</h2>
           <button
             type="button"
-            aria-label="Close settings"
             onClick={onClose}
-            className="-mr-3 flex h-11 w-11 items-center justify-center text-subtle transition-colors hover:text-muted"
+            className="absolute right-2 min-h-11 px-3 text-[17px] font-semibold text-link"
           >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-            </svg>
+            Done
           </button>
-        </div>
+        </header>
 
-        <section>
-          <span className={label}>Devices</span>
-          <div className="mt-1">
-            <DeviceBar />
-          </div>
-        </section>
+        <div
+          className="min-h-0 flex-1 overflow-y-auto px-4"
+          style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1.5rem)' }}
+        >
+          <DeviceBar />
 
-        <section className="mt-4">
-          <span className={label}>Watch server</span>
-          <div className="mt-1 flex gap-2">
-            <input
-              value={serverDraft}
-              onChange={e => setServerDraft(e.target.value)}
-              spellCheck={false}
-              autoCapitalize="off"
-              className="min-w-0 flex-1 rounded border border-line bg-surface-raised px-2 py-1 text-xs text-muted"
-            />
-            <button
-              type="button"
-              onClick={() => setApiBase(serverDraft)}
-              disabled={serverDraft.trim() === apiBase}
-              className="min-h-11 rounded-lg border border-line bg-surface-raised px-3 text-xs text-muted disabled:opacity-40"
-            >
-              Save
-            </button>
-          </div>
-          <p className="mt-1 text-[10px] text-subtle">
-            On a phone, set this to your Mac&apos;s LAN IP or the production API.
-          </p>
-        </section>
-
-        <section className="mt-4">
-          <span className={label}>Preferences</span>
-          <label className="mt-2 flex items-start gap-2 text-xs text-muted">
-            <input
-              type="checkbox"
+          <SettingsGroup title="Preferences" footer="Titles only available to rent or buy, not on any subscription.">
+            <SettingsToggle
+              label="Show titles that require rental"
               checked={showRentalTitles}
-              onChange={e => setShowRentalTitles(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+              onChange={setShowRentalTitles}
             />
-            <span>
-              Show titles that require rental
-              <span className="mt-0.5 block text-[11px] text-subtle">
-                Titles only available to rent or buy (not on any subscription)
-              </span>
-            </span>
-          </label>
-          <label className="mt-3 flex items-start gap-2 text-xs text-muted">
-            <input
-              type="checkbox"
+          </SettingsGroup>
+          <SettingsGroup footer="Jumps to the Remote tab when you cast, to see now-playing and controls.">
+            <SettingsToggle
+              label="Switch to Remote after casting"
               checked={switchToRemoteOnCast}
-              onChange={e => setSwitchToRemoteOnCast(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+              onChange={setSwitchToRemoteOnCast}
             />
-            <span>
-              Switch to Remote after casting
-              <span className="mt-0.5 block text-[11px] text-subtle">
-                Jump to the Remote tab when you cast, to see now-playing and controls
-              </span>
-            </span>
-          </label>
+          </SettingsGroup>
           {isMac && (
-            <label className="mt-3 flex items-start gap-2 text-xs text-muted">
-              <input
-                type="checkbox"
+            <SettingsGroup
+              footer={
+                hotkeyFailed ? (
+                  <span className="text-danger">Couldn&apos;t set the shortcut. Another app may be using it.</span>
+                ) : (
+                  'Works from any app.'
+                )
+              }
+            >
+              <SettingsToggle
+                label="Open the menu bar remote with ⌃⌥R"
                 checked={globalHotkey}
-                onChange={e => void toggleHotkey(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+                onChange={enabled => void toggleHotkey(enabled)}
               />
-              <span>
-                Open the menu bar remote with ⌃⌥R
-                <span className={`mt-0.5 block text-[11px] ${hotkeyFailed ? 'text-danger' : 'text-subtle'}`}>
-                  {hotkeyFailed ? "Couldn't set the shortcut. Another app may be using it." : 'Works from any app'}
-                </span>
-              </span>
-            </label>
+            </SettingsGroup>
           )}
-        </section>
 
-        <section className="mt-4">
-          <span className={label}>Background</span>
-          <div className="mt-2 flex items-center gap-3">
-            {bgImage ? (
-              <div
-                className="h-12 w-12 shrink-0 rounded border border-line bg-cover bg-center"
-                style={{ backgroundImage: `url(${bgImage})` }}
-              />
-            ) : (
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded border border-line bg-surface-raised text-subtle">
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <rect x="3" y="4" width="18" height="16" rx="2" />
-                  <circle cx="8.5" cy="9.5" r="1.5" />
-                  <path d="M4 17l5-5 4 4 3-3 4 4" />
-                </svg>
-              </div>
-            )}
-            <label className="cursor-pointer rounded border border-line bg-surface-raised px-2 py-1 text-xs text-muted">
-              {bgBusy ? 'Processing…' : bgImage ? 'Change' : 'Choose image'}
+          <SettingsGroup title="Background">
+            <label className="flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2 active:bg-line">
+              <span className="flex-1 text-base text-link">
+                {bgBusy ? 'Processing…' : bgImage ? 'Change Image' : 'Choose Image'}
+              </span>
+              {bgImage && (
+                <span
+                  className="h-9 w-9 shrink-0 rounded-md bg-cover bg-center"
+                  style={{ backgroundImage: `url(${bgImage})` }}
+                />
+              )}
               <input type="file" accept="image/*" onChange={handleBgFile} className="hidden" />
             </label>
             {bgImage && (
-              <button
-                type="button"
-                onClick={clearBg}
-                className="min-h-11 px-2 text-xs text-subtle transition-colors hover:text-danger"
-              >
-                Remove
-              </button>
+              <label className="flex min-h-12 items-center gap-4 px-4 py-2 text-base text-fg">
+                Blur
+                <input
+                  type="range"
+                  min={0}
+                  max={MAX_BLUR}
+                  value={blur}
+                  onChange={e => setBlur(Number(e.target.value))}
+                  className="min-w-0 flex-1 accent-accent"
+                />
+                <span className="w-10 text-right text-muted">{blur}px</span>
+              </label>
             )}
-          </div>
-          {bgImage && (
-            <label className="mt-3 block text-xs text-muted">
-              <span className="mb-1 flex items-center justify-between">
-                <span>Blur</span>
-                <span className="text-subtle">{blur}px</span>
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={MAX_BLUR}
-                value={blur}
-                onChange={e => setBlur(Number(e.target.value))}
-                className="w-full accent-accent"
+            {bgImage && <SettingsRow label="Remove Image" tone="danger" onClick={clearBg} />}
+          </SettingsGroup>
+
+          <SettingsGroup
+            title="YouTube"
+            footer={
+              ytConnected === null
+                ? null
+                : ytConnected
+                  ? (ytMsg ?? 'Your Watchlist playlist syncs into your library automatically on open.')
+                  : 'Connect your YouTube account on the web at brainerd.dev/watch to import your Watchlist playlist.'
+            }
+          >
+            <SettingsRow
+              label="Account"
+              trailing={
+                <span className="text-base text-muted">
+                  {ytConnected === null ? 'Checking…' : ytConnected ? 'Connected' : 'Not connected'}
+                </span>
+              }
+            />
+            {ytConnected && (
+              <SettingsRow
+                label={ytSyncing ? 'Syncing…' : 'Sync Now'}
+                tone="action"
+                onClick={() => void syncYoutube()}
+                disabled={ytSyncing}
               />
-            </label>
-          )}
-        </section>
+            )}
+          </SettingsGroup>
 
-        <section className="mt-4">
-          <span className={label}>YouTube</span>
-          {ytConnected === null ? (
-            <p className="mt-2 text-xs text-subtle">Checking…</p>
-          ) : ytConnected ? (
-            <>
-              <p className="mt-1 text-xs text-muted">
-                Connected. Your <span className="text-muted">Watchlist</span> playlist syncs into your library
-                automatically on open.
-              </p>
-              <div className="mt-2 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={syncYoutube}
-                  disabled={ytSyncing}
-                  className="min-h-11 rounded-lg border border-line bg-surface-raised px-3 text-xs text-muted disabled:opacity-40"
-                >
-                  {ytSyncing ? 'Syncing…' : 'Sync now'}
+          <SettingsGroup title="Watch server" footer="On a phone, set this to your Mac's LAN IP or the production API.">
+            <form
+              className="flex items-center gap-3 px-4"
+              onSubmit={e => {
+                e.preventDefault();
+                saveServer();
+              }}
+            >
+              <input
+                value={serverDraft}
+                onChange={e => setServerDraft(e.target.value)}
+                aria-label="Watch server"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                className="min-h-12 min-w-0 flex-1 bg-transparent text-base text-fg"
+              />
+              {serverChanged && (
+                <button type="submit" className="min-h-11 text-base text-link">
+                  Save
                 </button>
-                {ytMsg && <span className="text-[11px] text-subtle">{ytMsg}</span>}
-              </div>
-            </>
-          ) : (
-            <p className="mt-1 text-xs text-subtle">
-              Not connected. Connect your YouTube account on the web at{' '}
-              <span className="text-muted">brainerd.dev/watch</span> to import your Watchlist playlist.
-            </p>
-          )}
-        </section>
+              )}
+            </form>
+          </SettingsGroup>
 
-        <section className="mt-5 border-t border-line pt-3">
-          <span className={label}>Account</span>
-          {user?.email && <p className="mt-1 truncate text-xs text-muted">{user.email}</p>}
-          <div className="mt-2 flex items-center justify-between">
-            <button
-              type="button"
+          <SettingsGroup title="Account">
+            {user?.email && <SettingsRow label={user.email} />}
+            <SettingsRow
+              label="Sign Out"
+              tone="danger"
               onClick={() => {
                 void signOut();
                 onClose();
               }}
-              className="min-h-11 px-2 text-xs text-subtle transition-colors hover:text-danger"
-            >
-              Sign out
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-11 rounded-lg bg-accent px-4 text-xs text-on-accent transition-colors hover:bg-accent-hover"
-            >
-              Done
-            </button>
-          </div>
-        </section>
+            />
+          </SettingsGroup>
+        </div>
       </div>
     </div>
   );
