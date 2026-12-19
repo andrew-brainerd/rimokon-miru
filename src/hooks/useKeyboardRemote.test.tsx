@@ -8,6 +8,7 @@ vi.mock('@/api/ipc', () => ({ rokuKeypress: vi.fn(() => Promise.resolve()) }));
 
 interface HarnessProps {
   dpad?: boolean;
+  escape?: boolean;
   overlays?: (() => void)[];
 }
 
@@ -16,8 +17,8 @@ const Overlay = ({ onClose }: { onClose: () => void }) => {
   return null;
 };
 
-const Harness = ({ dpad = true, overlays = [] }: HarnessProps) => {
-  useKeyboardRemote({ ip: '10.0.0.2', dpad });
+const Harness = ({ dpad = true, escape, overlays = [] }: HarnessProps) => {
+  useKeyboardRemote({ ip: '10.0.0.2', dpad, escape });
   return (
     <>
       <input aria-label="field" />
@@ -76,6 +77,13 @@ describe('useKeyboardRemote', () => {
     expect(upper).toHaveBeenCalledOnce();
     expect(lower).not.toHaveBeenCalled();
     expect(sent()).toEqual([]);
+  });
+
+  it('leaves Escape alone when the window uses it, with Delete still going Back', () => {
+    render(<Harness escape={false} />);
+    press('Escape');
+    press('Backspace');
+    expect(sent()).toEqual(['Back']);
   });
 
   it('ignores repeats for keys that should fire once', () => {

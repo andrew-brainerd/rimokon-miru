@@ -53,3 +53,12 @@ export const rokuAppIcon = (ip: string, id: string): Promise<string> => call('ro
 
 // Current playback state on the device (ECP /query/media-player).
 export const rokuMediaPlayer = (ip: string): Promise<RokuMediaPlayer> => call('roku_media_player', { ip });
+
+// Mac menu bar remote
+export const popoverResize = (height: number): Promise<void> => call('popover_resize', { height });
+
+export const popoverDismiss = (): Promise<void> => call('popover_dismiss');
+
+export const popoverOpenMain = (settings: boolean): Promise<void> => call('popover_open_main', { settings });
+
+export const setGlobalHotkey = (enabled: boolean): Promise<void> => call('set_global_hotkey', { enabled });

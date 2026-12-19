@@ -60,11 +60,25 @@ export const PinnedShortcuts = ({ ip, pinnedIds }: PinnedShortcutsProps) => {
 
   useEffect(() => {
     let cancelled = false;
-    rokuApps(ip)
-      .then(list => !cancelled && setApps(list))
-      .catch(() => !cancelled && setApps([]));
+    let loaded = false;
+    const load = () => {
+      rokuApps(ip)
+        .then(list => {
+          if (cancelled) return;
+          loaded = true;
+          setApps(list);
+        })
+        .catch(() => !cancelled && setApps([]));
+    };
+    // The Mac windows stay alive while hidden, so retry on show if the TV was unreachable before
+    const onVisible = () => {
+      if (!document.hidden && !loaded) load();
+    };
+    load();
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [ip]);
 

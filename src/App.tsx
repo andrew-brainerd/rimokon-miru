@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isTauri } from '@tauri-apps/api/core';
 import { useAuthStore } from '@/stores/authStore';
 import { useWatchStore } from '@/stores/watchStore';
 import { useServicesStore } from '@/stores/servicesStore';
@@ -9,8 +10,11 @@ import { useMenuActions } from '@/hooks/useMenuActions';
 import { useOrientation } from '@/hooks/useOrientation';
 import { useCoverFlow } from '@/hooks/useCoverFlow';
 import { useKeyboardRemote } from '@/hooks/useKeyboardRemote';
+import { useStoreSync } from '@/hooks/useStoreSync';
 import { useWideLayout } from '@/hooks/useWideLayout';
-import { isMobile } from '@/utils/platform';
+import { setGlobalHotkey } from '@/api/ipc';
+import { usePrefsStore } from '@/stores/prefsStore';
+import { isMac, isMobile } from '@/utils/platform';
 import { Login } from '@/components/Login';
 import { WatchView } from '@/components/WatchView';
 import { FavoritesView } from '@/components/FavoritesView';
@@ -51,6 +55,11 @@ export const App = () => {
   const lastFocusSyncRef = useRef(0);
   const openSettings = useCallback(() => setSettingsOpen(true), []);
   useMenuActions(openSettings);
+  useStoreSync();
+
+  useEffect(() => {
+    if (isMac && isTauri() && usePrefsStore.getState().globalHotkey) setGlobalHotkey(true).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (user) {

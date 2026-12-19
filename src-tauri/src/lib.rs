@@ -1,6 +1,8 @@
 mod commands;
 #[cfg(target_os = "macos")]
 mod mac;
+#[cfg(target_os = "macos")]
+mod popover;
 mod roku;
 
 use commands::{
@@ -17,14 +19,24 @@ pub fn run() {
     let builder = {
         use tauri_plugin_window_state::{Builder, StateFlags};
         let flags = StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED | StateFlags::FULLSCREEN;
-        builder.plugin(Builder::new().with_state_flags(flags).build())
+        builder.plugin(Builder::new().with_state_flags(flags).with_denylist(&["popover"]).build())
     };
 
     #[cfg(target_os = "macos")]
     let builder = builder
         .menu(mac::menu)
         .on_menu_event(mac::on_menu_event)
-        .on_window_event(mac::on_window_event);
+        .on_window_event(mac::on_window_event)
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    if event.state() == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        popover::toggle(app);
+                    }
+                })
+                .build(),
+        )
+        .setup(|app| Ok(popover::setup(app)?));
 
     builder
         .invoke_handler(tauri::generate_handler![
@@ -37,7 +49,15 @@ pub fn run() {
             roku_apps,
             roku_app_icon,
             roku_media_player,
-            watch_api
+            watch_api,
+            #[cfg(target_os = "macos")]
+            popover::popover_resize,
+            #[cfg(target_os = "macos")]
+            popover::popover_dismiss,
+            #[cfg(target_os = "macos")]
+            popover::popover_open_main,
+            #[cfg(target_os = "macos")]
+            popover::set_global_hotkey
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")

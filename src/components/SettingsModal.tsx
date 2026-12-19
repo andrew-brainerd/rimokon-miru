@@ -5,6 +5,8 @@ import { usePrefsStore } from '@/stores/prefsStore';
 import { MAX_BLUR, useBackgroundStore } from '@/stores/backgroundStore';
 import { getYoutubeConnection, syncYoutubeWatchlist } from '@/api/watchApi';
 import { fileToDownscaledDataUrl } from '@/utils/image';
+import { setGlobalHotkey as registerHotkey } from '@/api/ipc';
+import { isMac } from '@/utils/platform';
 import { useOverlay } from '@/hooks/useOverlay';
 import { DeviceBar } from '@/components/DeviceBar';
 
@@ -22,6 +24,18 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
   const setShowRentalTitles = usePrefsStore(s => s.setShowRentalTitles);
   const switchToRemoteOnCast = usePrefsStore(s => s.switchToRemoteOnCast);
   const setSwitchToRemoteOnCast = usePrefsStore(s => s.setSwitchToRemoteOnCast);
+  const globalHotkey = usePrefsStore(s => s.globalHotkey);
+  const setGlobalHotkey = usePrefsStore(s => s.setGlobalHotkey);
+  const [hotkeyFailed, setHotkeyFailed] = useState(false);
+  const toggleHotkey = async (enabled: boolean) => {
+    try {
+      await registerHotkey(enabled);
+      setGlobalHotkey(enabled);
+      setHotkeyFailed(false);
+    } catch {
+      setHotkeyFailed(true);
+    }
+  };
   const apiBase = useConfigStore(s => s.apiBase);
   const setApiBase = useConfigStore(s => s.setApiBase);
   const [serverDraft, setServerDraft] = useState(apiBase);
@@ -173,6 +187,22 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
               </span>
             </span>
           </label>
+          {isMac && (
+            <label className="mt-3 flex items-start gap-2 text-xs text-muted">
+              <input
+                type="checkbox"
+                checked={globalHotkey}
+                onChange={e => void toggleHotkey(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+              />
+              <span>
+                Open the menu bar remote with ⌃⌥R
+                <span className={`mt-0.5 block text-[11px] ${hotkeyFailed ? 'text-danger' : 'text-subtle'}`}>
+                  {hotkeyFailed ? "Couldn't set the shortcut. Another app may be using it." : 'Works from any app'}
+                </span>
+              </span>
+            </label>
+          )}
         </section>
 
         <section className="mt-4">

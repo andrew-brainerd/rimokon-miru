@@ -23,7 +23,11 @@ const useNowPlaying = (ip: string): RokuMediaPlayer | null => {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
+    let polling = false;
+
     const poll = async () => {
+      if (polling) return;
+      polling = true;
       // A closed Mac window keeps running, so skip the TV request while nothing is on screen.
       if (!document.hidden) {
         try {
@@ -33,12 +37,21 @@ const useNowPlaying = (ip: string): RokuMediaPlayer | null => {
           if (active) setMedia(null);
         }
       }
+      polling = false;
       if (active) timer = setTimeout(poll, POLL_MS);
     };
 
+    const onVisible = () => {
+      if (document.hidden || polling) return;
+      clearTimeout(timer);
+      void poll();
+    };
+
     poll();
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       active = false;
+      document.removeEventListener('visibilitychange', onVisible);
       if (timer) clearTimeout(timer);
     };
   }, [ip]);

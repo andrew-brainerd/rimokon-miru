@@ -5,7 +5,10 @@ use tauri::{
     AppHandle, Emitter, Manager, Window, WindowEvent, Wry,
 };
 
-const SETTINGS_ID: &str = "settings";
+use crate::popover;
+
+pub const OPEN_ID: &str = "open";
+pub const SETTINGS_ID: &str = "settings";
 // Ids match the frontend's TabId
 const TABS: [(&str, &str); 5] = [
     ("remote", "Remote"),
@@ -44,7 +47,9 @@ pub fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
 pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
     let id = event.id().as_ref();
-    if id == SETTINGS_ID || TABS.iter().any(|(tab, _)| *tab == id) {
+    if id == OPEN_ID {
+        show_main(app);
+    } else if id == SETTINGS_ID || TABS.iter().any(|(tab, _)| *tab == id) {
         show_main(app);
         let _ = app.emit("menu-action", id);
     }
@@ -52,8 +57,16 @@ pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
 
 // Closing hides the window so the app keeps running; ⌘Q quits
 pub fn on_window_event(window: &Window, event: &WindowEvent) {
+    let is_popover = window.label() == popover::LABEL;
+    if is_popover && matches!(event, WindowEvent::Focused(false)) {
+        popover::hide(window.app_handle());
+    }
     let WindowEvent::CloseRequested { api, .. } = event else { return };
     api.prevent_close();
+    if is_popover {
+        popover::hide(window.app_handle());
+        return;
+    }
 
     if window.is_fullscreen().unwrap_or(false) {
         let window = window.clone();
@@ -68,6 +81,7 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
 }
 
 pub fn show_main(app: &AppHandle) {
+    let _ = app.show();
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         let _ = window.show();

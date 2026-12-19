@@ -2,6 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Default capabilities for Rimokon Miru",
-  "windows": ["main"],
+  "windows": ["main", "popover"],
   "permissions": ["core:default"]
 }

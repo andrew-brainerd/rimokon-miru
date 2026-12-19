@@ -1,6 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { isTauri } from '@tauri-apps/api/core';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { App } from '@/App';
+import { Popover } from '@/components/Popover';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { reportAppError } from '@/api/errorReporter';
 import '@/app.css';
@@ -28,10 +31,12 @@ window.addEventListener('unhandledrejection', e => {
   void reportAppError('unhandledrejection', String(e.reason), { stack: String(e.reason?.stack ?? '') });
 });
 
+const isPopover = isTauri() && getCurrentWindow().label === 'popover';
+
 createRoot(rootEl).render(
   <StrictMode>
     <ErrorBoundary>
-      <App />
+      {isPopover ? <Popover /> : <App />}
     </ErrorBoundary>
   </StrictMode>
 );

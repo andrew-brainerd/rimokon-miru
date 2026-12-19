@@ -17,6 +17,9 @@ interface PrefsState {
   // Browse covers as Cover Flow instead of a poster grid (desktop only; phones use rotation).
   desktopCoverFlow: boolean;
   setDesktopCoverFlow: (value: boolean) => void;
+  // System-wide shortcut that opens the Mac menu bar remote.
+  globalHotkey: boolean;
+  setGlobalHotkey: (value: boolean) => void;
   // Ordering of the Watch tab's covers. Picking a sort resets it to that sort's natural direction.
   watchSortKey: WatchSortKey;
   watchSortAsc: boolean;
@@ -35,6 +38,8 @@ export const usePrefsStore = create<PrefsState>()(
       setSwitchToRemoteOnCast: switchToRemoteOnCast => set({ switchToRemoteOnCast }),
       desktopCoverFlow: false,
       setDesktopCoverFlow: desktopCoverFlow => set({ desktopCoverFlow }),
+      globalHotkey: false,
+      setGlobalHotkey: globalHotkey => set({ globalHotkey }),
       watchSortKey: DEFAULT_WATCH_SORT,
       watchSortAsc: naturalAsc(DEFAULT_WATCH_SORT),
       setWatchSort: watchSortKey => set({ watchSortKey, watchSortAsc: naturalAsc(watchSortKey) }),

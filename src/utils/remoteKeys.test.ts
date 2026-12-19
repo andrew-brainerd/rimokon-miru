@@ -6,9 +6,10 @@ const press = (key: string, modifiers = {}) =>
 
 describe('remoteKeyFor', () => {
   it('maps navigation, playback and volume keys', () => {
-    expect(['ArrowUp', 'Enter', 'Escape', ' ', '-', '=', '+', 'M'].map(k => press(k))).toEqual([
+    expect(['ArrowUp', 'Enter', 'Escape', 'Backspace', ' ', '-', '=', '+', 'M'].map(k => press(k))).toEqual([
       'Up',
       'Select',
+      'Back',
       'Back',
       'Play',
       'VolumeDown',
