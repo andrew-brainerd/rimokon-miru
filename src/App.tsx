@@ -73,8 +73,8 @@ export const App = () => {
     }
   }, [user, load, loadServices]);
 
-  // Re-pull the account background when the app regains focus (iOS foreground / desktop window focus), so
-  // a wallpaper changed on another device shows up without needing a fresh launch. Throttled so rapid
+  // Re-pull the saved devices + background when the app regains focus (iOS foreground / desktop window
+  // focus), so a change made on another client shows up without needing a fresh launch. Throttled so rapid
   // focus toggles (e.g. desktop alt-tabbing) don't spam the endpoint.
   useEffect(() => {
     if (!user) return;
@@ -83,6 +83,7 @@ export const App = () => {
       const now = Date.now();
       if (now - lastFocusSyncRef.current < 2000) return;
       lastFocusSyncRef.current = now;
+      void useDeviceStore.getState().syncFromBackend();
       void useBackgroundStore.getState().syncFromBackend();
     };
     document.addEventListener('visibilitychange', maybeSync);
